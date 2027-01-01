@@ -88,7 +88,7 @@
     #titleScreen {
       justify-content: space-between; padding: 28px 20px 24px;
       background-color: #060a14;
-      background-image: url('./assets/capa.jpg?v=730');
+      background-image: url('./assets/capa.jpg?v=732');
       background-size: cover;
       background-position: center;
       background-repeat: no-repeat;
@@ -319,7 +319,7 @@
     }
     .keypad { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
 
-    /* ENDING SCREEN (EXPANDED v7.30) */
+    /* ENDING SCREEN (EXPANDED v7.32) */
     #endingScreen { background: #04060b; overflow-y: auto; padding: 18px; gap: 12px; }
     .ending-art-wrap {
       position: relative; width: 100%; aspect-ratio: 16/9; border-radius: 10px;
@@ -353,6 +353,27 @@
     .dossier-stat b { display: block; font-size: 16px; color: var(--cyan); }
     .dossier-stat span { font-size: 10px; color: var(--muted); letter-spacing: 1px; }
 
+
+
+    .scan-mode-pill {
+      position: absolute; top: 8px; right: 112px; z-index: 16;
+      background: rgba(5, 10, 20, 0.86); color: #a78bfa;
+      border: 1px solid rgba(167, 139, 250, 0.45); border-radius: 999px;
+      padding: 4px 10px; font-size: 10px; font-weight: 800; letter-spacing: 0.7px;
+      cursor: pointer; backdrop-filter: blur(4px); display: none;
+    }
+    .scan-mode-pill.s2-on { display: inline-flex; }
+    .scan-mode-pill.active {
+      background: #8b5cf6; color: #fff; border-color: #ddd6fe;
+      box-shadow: 0 0 12px rgba(139, 92, 246, 0.65);
+    }
+    .s2-freq-bar {
+      position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 16;
+      background: rgba(15, 10, 32, 0.88); border: 1px solid rgba(167, 139, 250, 0.5);
+      color: #ddd6fe; font-size: 10px; font-weight: 700; padding: 3px 10px;
+      border-radius: 999px; display: none; pointer-events: none;
+    }
+    .s2-freq-bar.active { display: block; }
 
     .pan-mode-pill {
       position: absolute; top: 8px; right: 10px; z-index: 16;
@@ -563,7 +584,7 @@
   <section id="titleScreen" class="screen active">
     <div class="title-overlay"></div>
     <div class="title-top">
-      <span class="badge">PMM // ARQUIVO CONFIDENCIAL v7.30</span>
+      <span class="badge">PMM // ARQUIVO CONFIDENCIAL v7.32</span>
       <h1 class="game-title">PORTO SOMBRA</h1>
       <div class="game-sub">CAP. DANTE VALENTE • OPERAÇÃO TECH-NOIR</div>
       <div class="endings-bar">
@@ -619,7 +640,9 @@
       <div class="bodycam-vignette"></div>
       <button id="btnHintPulse" class="hint-btn-pill" type="button">💡 DICA (-10s)</button>
       <div class="hint-bar">Arraste a lanterna até as bordas p/ rolar • Toque nas pistas</div>
+      <button id="btnScanMode" class="scan-mode-pill" type="button">📡 ESPECTRO</button>
       <button id="btnPanMode" class="pan-mode-pill" type="button">🔦 LANTERNA</button>
+      <div id="s2FreqBar" class="s2-freq-bar">ECO-LINK // 148.6 MHz • SINAL TRAVADO</div>
     </div>
     <div class="hud-bottom">
       <button id="btnNotebook" class="btn btn-ghost">📓 CADERNETA</button>
@@ -803,7 +826,7 @@
 </div>
 
 <script>
-const VER = "?v=730";
+const VER = "?v=732";
 const PROLOGUE = [
   { tag: "CENA 1 / 4 — A CIDADE", text: "PORTO SOMBRA, 22h47. A chuva nunca lava essa cidade — só esconde os rastros de quem manda nela." },
   { tag: "CENA 2 / 4 — O MOTIVO", text: "Há 48 horas, minha esposa — Dra. Helena Valente, engenheira-chefe da Aegis NeuroTech — recusou entregar ao governo o protocolo que bloqueia invasões neurais." },
@@ -1081,9 +1104,19 @@ function applyTitleBg() {
   if (assets.capa) el.style.backgroundImage = `url('${assets.capa.src}')`;
 }
 
-function saveGame() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {} }
+function activeSaveKey() {
+  return (typeof SEASON_META !== "undefined" && SEASON_META[currentSeason]) ? SEASON_META[currentSeason].saveKey : SAVE_KEY;
+}
+function activeBestKey() {
+  return (typeof SEASON_META !== "undefined" && SEASON_META[currentSeason]) ? SEASON_META[currentSeason].bestKey : "ps_best_run";
+}
+function saveGame() { try { localStorage.setItem(activeSaveKey(), JSON.stringify(state)); } catch (e) {} }
 function loadSave() {
-  try { const raw = localStorage.getItem(SAVE_KEY); if (raw) state = Object.assign(state, JSON.parse(raw)); } catch (e) {}
+  const fresh = { actIdx: 0, found: [], droneCode: false, endings: {}, audio: state.audio !== undefined ? state.audio : true, torchLevel: 1 };
+  try {
+    const raw = localStorage.getItem(activeSaveKey());
+    state = raw ? Object.assign(fresh, JSON.parse(raw)) : fresh;
+  } catch (e) { state = fresh; }
   updateTitleUI();
 }
 function updateTitleUI() {
@@ -1321,7 +1354,7 @@ let pendingActIdx = 0, transPageIdx = 0, transTypeTimer = null, transMode = "sto
 
 const SEASON_META = {
   1: { key: "s1", saveKey: "porto_sombra_save_v7", bestKey: "ps_best_run", sub: "CAP. DANTE VALENTE • TEMPORADA 1 (10 ATOS)" },
-  2: { key: "s2", saveKey: "porto_sombra_save_s2", bestKey: "ps_best_run_s2", sub: "CAP. DANTE VALENTE • TEMPORADA 2 — ECO DE FERRO" }
+  2: { key: "s2", saveKey: "porto_sombra_save_s2", bestKey: "ps_best_run_s2", sub: "CAP. DANTE VALENTE • TEMPORADA 2 — ECO DE FERRO (10 ATOS)" }
 };
 const ACTS_S1 = ACTS.map(a => Object.assign({}, a));
 const TRANS_S1 = JSON.parse(JSON.stringify(ACT_TRANSITIONS));
@@ -1329,11 +1362,11 @@ const TRANS_S1 = JSON.parse(JSON.stringify(ACT_TRANSITIONS));
 const ACTS_S2 = [
   {
     id: 1, name: "T2 ATO 1 — CAIS FANTASMA (PÓS-CERCO)", assetKey: "ato2", time: 165, suspect: "Corretor Lemos (Intermediário)", susType: "moura", susColor: "#38bdf8", askCount: 3,
-    radioMsg: "📻 DRA. HELENA: 'O leilão não morreu na cúpula — um nó fantasma abriu no Cais Fantasma.'",
+    radioMsg: "📻 DRA. HELENA: 'O leilão não morreu na cúpula — um nó fantasma abriu no Cais Fantasma. Ligue o ESPECTRO!'",
     clues: [
       { id: "s2_1_log", name: "Pacote Cifrado", x: 0.24, y: 0.56, desc: "Chave de acesso para o servidor marítimo Eco-02." },
       { id: "s2_1_doc", name: "Manifesto Offshore", x: 0.56, y: 0.64, desc: "Lista três compradores que escaparam do cerco da T1." },
-      { id: "s2_1_freq", name: "Rádio VLF", x: 0.80, y: 0.56, desc: "Aponta para a Plataforma Submersa." }
+      { id: "s2_1_freq", name: "Rádio VLF", x: 0.80, y: 0.56, desc: "Aponta para o Farol Submerso de Maré Alta." }
     ],
     decoys: [{ id: "s2_d1", name: "Boia Morta", x: 0.42, y: 0.82, penalty: 12, msg: "Falsa pista! Boia sem sinal (-12s)." }],
     questions: [
@@ -1343,20 +1376,140 @@ const ACTS_S2 = [
     ]
   },
   {
-    id: 2, name: "T2 ATO 2 — PLATAFORMA ECO-02 (CLÍMAX T2)", assetKey: "ato4", time: 185, suspect: "Diretor Kael (Arquiteto Sucessor)", susType: "ferro", susColor: "#ff2a55", askCount: 4,
-    radioMsg: "📻 DRA. HELENA: 'Corte a transmissão antes que o Eco-02 reescreva os logs da PMM!'",
+    id: 2, name: "T2 ATO 2 — FAROL SUBMERSO (REDE VLF)", assetKey: "ato3", time: 170, suspect: "Vespera 'Eco' (Operadora de Sinal)", susType: "clara", susColor: "#a78bfa", askCount: 3,
+    radioMsg: "📻 DRA. HELENA: 'Vespera retransmitiu o protocolo para o Cofre de Silício. Use a varredura espectral!'",
     clues: [
-      { id: "s2_2_srv", name: "Núcleo Eco-02", x: 0.49, y: 0.45, desc: "Servidor de contingência tentando restaurar a vigilância." },
-      { id: "s2_2_ch", name: "Chave Mestra T2", x: 0.18, y: 0.82, desc: "Desarma o bloqueio de emergência da plataforma." },
-      { id: "s2_2_arq", name: "Arquivo Ferro", x: 0.62, y: 0.70, desc: "Prova que o Eco-02 já estava previsto no plano original." },
-      { id: "s2_2_rd", name: "Canal Aberto", x: 0.88, y: 0.68, desc: "Transmite a queda definitiva da rede." }
+      { id: "s2_2_vlf", name: "Antena VLF Modulada", x: 0.22, y: 0.52, desc: "Prova que o sinal foi ocultado sob frequência marítima." },
+      { id: "s2_2_chave", name: "Chave de Fase", x: 0.58, y: 0.60, desc: "UPGRADE: Amplia o foco tático e libera eco de proximidade." },
+      { id: "s2_2_rota", name: "Rota do Submarino", x: 0.82, y: 0.68, desc: "Aponta para o Cofre de Silício no setor norte." }
     ],
-    decoys: [{ id: "s2_d2", name: "LED Fantasma", x: 0.34, y: 0.62, penalty: 12, msg: "Falsa pista! Sensor inativo (-12s)." }],
+    decoys: [{ id: "s2_d2", name: "Eco Fantasma", x: 0.45, y: 0.78, penalty: 12, msg: "Falsa pista! Reflexo ionosférico (-12s)." }],
     questions: [
-      { q: "O Eco-02 é apenas um espelho vazio...", type: "lie", proof: "s2_2_srv", bpm: 124 },
-      { q: "Não existe reversão física para esta plataforma...", type: "lie", proof: "s2_2_ch", bpm: 128 },
-      { q: "O Coronel Ferro nunca soube deste projeto...", type: "lie", proof: "s2_2_arq", bpm: 122 },
-      { q: "Ninguém vai acreditar em mais um relatório seu...", type: "doubt", altProof: "s2_2_rd", bpm: 110 }
+      { q: "Este farol está fora do ar há meses...", type: "lie", proof: "s2_2_vlf", bpm: 122 },
+      { q: "Não existe rota marítima ligando a baía ao setor norte...", type: "lie", proof: "s2_2_rota", bpm: 126 },
+      { q: "O sindicato não tem como decifrar meu código...", type: "doubt", proof: null, bpm: 106 }
+    ]
+  },
+  {
+    id: 3, name: "T2 ATO 3 — COFRE DE SILÍCIO (ARQUIVO CRIO)", assetKey: "ato1", time: 170, suspect: "Curador Valente-Zero (Arquivista)", susType: "nadia", susColor: "#ffb300", askCount: 3,
+    radioMsg: "📻 CAP. DANTE: 'Eles clonaram a assinatura da Aegis em blocos frios.'",
+    clues: [
+      { id: "s2_3_clone", name: "Bloco Clonado", x: 0.29, y: 0.60, desc: "Assinatura sintética usada para abrir o cofre sem biometria." },
+      { id: "s2_3_lista", name: "Registro de Custódia", x: 0.64, y: 0.54, desc: "Liga o Curador ao Conselho de Néon." },
+      { id: "s2_3_memo", name: "Diretriz Ômega-2", x: 0.78, y: 0.76, desc: "Ordena o apagão da Câmara de Compensação." }
+    ],
+    decoys: [{ id: "s2_d3", name: "Pasta Vazia", x: 0.46, y: 0.84, penalty: 12, msg: "Falsa pista! Arquivo expurgado (-12s)." }],
+    questions: [
+      { q: "Nenhuma assinatura foi clonada neste cofre...", type: "lie", proof: "s2_3_clone", bpm: 118 },
+      { q: "Eu não respondo ao Conselho de Néon...", type: "lie", proof: "s2_3_lista", bpm: 124 },
+      { q: "Você não tem mandado para auditar este andar...", type: "doubt", proof: null, bpm: 104 }
+    ]
+  },
+  {
+    id: 4, name: "T2 ATO 4 — CÂMARA DE COMPENSAÇÃO", assetKey: "ato2", time: 175, suspect: "Auditora Mirian Solis", susType: "moura", susColor: "#00e676", askCount: 3,
+    radioMsg: "📻 DRA. HELENA: 'O dinheiro do resgate da T1 foi lavado em contas-espelho aqui.'",
+    clues: [
+      { id: "s2_4_trilha", name: "Trilha de Liquidação", x: 0.25, y: 0.60, desc: "Rastreia US$ 6 milhões até o Dique Seco Sul." },
+      { id: "s2_4_selo", name: "Selo de Isenção", x: 0.60, y: 0.64, desc: "Isentou o Diretor Kael de bloqueio judicial." },
+      { id: "s2_4_chave", name: "Chave de Auditoria", x: 0.84, y: 0.74, desc: "Abre o dossiê completo do sucessor do Arquiteto." }
+    ],
+    decoys: [{ id: "s2_d4", name: "Recibo Antigo", x: 0.45, y: 0.82, penalty: 12, msg: "Falsa pista! Lançamento estornado (-12s)." }],
+    questions: [
+      { q: "Não há transferência ligando esta câmara ao Dique...", type: "lie", proof: "s2_4_trilha", bpm: 121 },
+      { q: "O Diretor Kael nunca teve isenção assinada...", type: "lie", proof: "s2_4_selo", bpm: 127 },
+      { q: "Essas planilhas são confidenciais por lei...", type: "doubt", proof: null, bpm: 108 }
+    ]
+  },
+  {
+    id: 5, name: "T2 ATO 5 — DIQUE SECO SUL (FROTA FANTASMA)", assetKey: "ato2", time: 175, suspect: "Mestre de Docas Bastos", susType: "ferro", susColor: "#38bdf8", askCount: 3,
+    radioMsg: "📻 DRA. HELENA: 'Uma barcaça sem bandeira deixou o Dique Seco Sul com os racks de backup!'",
+    clues: [
+      { id: "s2_5_barc", name: "Manifesto da Barcaça", x: 0.22, y: 0.54, desc: "Registra embarque de 14 racks blindados rumo ao Túnel Subfluvial." },
+      { id: "s2_5_lacre", name: "Lacre Rompido", x: 0.54, y: 0.68, desc: "Selo oficial clonado da Receita Portuária." },
+      { id: "s2_5_log", name: "Diário de Eclusa", x: 0.81, y: 0.60, desc: "Confirma abertura manual fora do turno às 02h18." }
+    ],
+    decoys: [{ id: "s2_d5", name: "Corda Molhada", x: 0.39, y: 0.84, penalty: 12, msg: "Falsa pista! Amarração de rotina (-12s)." }],
+    questions: [
+      { q: "Nenhuma embarcação saiu daqui sem bandeira...", type: "lie", proof: "s2_5_barc", bpm: 119 },
+      { q: "Todos os lacres da eclusa estavam intactos...", type: "lie", proof: "s2_5_lacre", bpm: 125 },
+      { q: "Eu apenas segui o cronograma da capitania...", type: "doubt", proof: null, bpm: 105 }
+    ]
+  },
+  {
+    id: 6, name: "T2 ATO 6 — TÚNEL SUBFLUVIAL (NÚCLEO OCULTO)", assetKey: "ato3", time: 180, suspect: "Eng. Túlio Arantes ('Sombra-3')", susType: "espectro", susColor: "#00e5ff", askCount: 3,
+    radioMsg: "📻 CAP. DANTE: 'Os cabos de fibra correm dentro da galeria de drenagem!'",
+    clues: [
+      { id: "s2_6_fibra", name: "Derivação de Fibra", x: 0.26, y: 0.56, desc: "Conecta a frota fantasma diretamente ao Centro de Controle." },
+      { id: "s2_6_mapa", name: "Planta de Drenagem", x: 0.59, y: 0.62, desc: "Mostra passagem secreta sob a Torre de Satélite." },
+      { id: "s2_6_id", name: "Crachá de Obra", x: 0.82, y: 0.72, desc: "Emitido para Túlio Arantes com permissão nível 4." }
+    ],
+    decoys: [{ id: "s2_d6", name: "Válvula Seca", x: 0.44, y: 0.80, penalty: 12, msg: "Falsa pista! Dreno desativado (-12s)." }],
+    questions: [
+      { q: "Este túnel só tem tubulação de água pluvial...", type: "lie", proof: "s2_6_fibra", bpm: 122 },
+      { q: "Não existe acesso deste ponto para a Torre de Satélite...", type: "lie", proof: "s2_6_mapa", bpm: 128 },
+      { q: "Fui contratado apenas para inspeção estrutural...", type: "doubt", proof: null, bpm: 107 }
+    ]
+  },
+  {
+    id: 7, name: "T2 ATO 7 — ESTAÇÃO DE SATÉLITE (UPLINK NORTE)", assetKey: "ato1", time: 180, suspect: "Operadora Lívia Korr", susType: "clara", susColor: "#a78bfa", askCount: 3,
+    radioMsg: "📻 DRA. HELENA: 'O Eco-02 está tentando espelhar os dados para um satélite comercial!'",
+    clues: [
+      { id: "s2_7_azim", name: "Tabela de Azimute", x: 0.24, y: 0.52, desc: "Antena apontada para órbita geoestacionária não registrada." },
+      { id: "s2_7_tok", name: "Token Orbital", x: 0.60, y: 0.58, desc: "Liberado com assinatura do Conselho de Néon." },
+      { id: "s2_7_log", name: "Registro de Burst", x: 0.84, y: 0.70, desc: "Pacote de teste enviado às 03h12 para a Usina de Maré." }
+    ],
+    decoys: [{ id: "s2_d7", name: "Ruído Estático", x: 0.43, y: 0.82, penalty: 12, msg: "Falsa pista! Interferência solar (-12s)." }],
+    questions: [
+      { q: "Todas as antenas desta estação estão em manutenção...", type: "lie", proof: "s2_7_azim", bpm: 120 },
+      { q: "Nenhum pacote de dados saiu daqui esta madrugada...", type: "lie", proof: "s2_7_log", bpm: 126 },
+      { q: "O protocolo orbital é automático, eu não mexi...", type: "doubt", proof: null, bpm: 106 }
+    ]
+  },
+  {
+    id: 8, name: "T2 ATO 8 — QUARTEL FANTASMA (DIVISÃO ZERO)", assetKey: "ato4", time: 180, suspect: "Major Silveira (Renegado)", susType: "ferro", susColor: "#ffb300", askCount: 3,
+    radioMsg: "📻 CAP. DANTE: 'A Divisão Zero nunca foi extinta — só mudou de endereço.'",
+    clues: [
+      { id: "s2_8_ord", name: "Ordem de Silêncio", x: 0.20, y: 0.62, desc: "Proíbe qualquer patrulha no perímetro da Usina de Maré." },
+      { id: "s2_8_arm", name: "Guia de Armamento", x: 0.56, y: 0.66, desc: "Transfere bloqueadores táticos para a equipe de Kael." },
+      { id: "s2_8_cad", name: "Caderno de Senhas", x: 0.82, y: 0.78, desc: "Contém o código mestre da Trava Térmica da Usina." }
+    ],
+    decoys: [{ id: "s2_d8", name: "Placa Antiga", x: 0.39, y: 0.84, penalty: 12, msg: "Falsa pista! Unidade desativada (-12s)." }],
+    questions: [
+      { q: "Não houve ordem restringindo patrulhas na Usina...", type: "lie", proof: "s2_8_ord", bpm: 123 },
+      { q: "Os bloqueadores táticos nunca saíram do paiol...", type: "lie", proof: "s2_8_arm", bpm: 129 },
+      { q: "Eu respondo apenas à cadeia oficial de comando...", type: "doubt", proof: null, bpm: 109 }
+    ]
+  },
+  {
+    id: 9, name: "T2 ATO 9 — USINA DE MARÉ (SUBESTAÇÃO SUL)", assetKey: "ato3", time: 185, suspect: "Comandante Torquato (Guarda-Costas)", susType: "espectro", susColor: "#ff5252", askCount: 3,
+    radioMsg: "📻 DRA. HELENA: 'Eles estão drenando energia da usina para o Eco-02!'",
+    clues: [
+      { id: "s2_9_carga", name: "Curva de Carga", x: 0.20, y: 0.54, desc: "Comprova desvio de 80% da energia para a Plataforma Eco-02." },
+      { id: "s2_9_trava", name: "Trava Térmica", x: 0.58, y: 0.58, desc: "Permite cortar o link sem derramar o núcleo." },
+      { id: "s2_9_coi", name: "Mapa de Cerco", x: 0.84, y: 0.66, desc: "Revela a posição exata de Kael na Plataforma Eco-02." }
+    ],
+    decoys: [{ id: "s2_d9", name: "Fusível Frio", x: 0.42, y: 0.80, penalty: 12, msg: "Falsa pista! Circuito sem carga (-12s)." }],
+    questions: [
+      { q: "A usina opera apenas em consumo local...", type: "lie", proof: "s2_9_carga", bpm: 123 },
+      { q: "Não há como cortar o link sem explodir tudo...", type: "lie", proof: "s2_9_trava", bpm: 129 },
+      { q: "Você não vai chegar vivo à plataforma...", type: "doubt", proof: null, bpm: 111 }
+    ]
+  },
+  {
+    id: 10, name: "T2 ATO 10 — PLATAFORMA ECO-02 (CLÍMAX T2)", assetKey: "ato4", time: 195, suspect: "Diretor Kael (Arquiteto Sucessor)", susType: "ferro", susColor: "#ff2a55", askCount: 4,
+    radioMsg: "📻 DRA. HELENA: 'Último bloqueio, Dante! Corte a transmissão antes que o Eco-02 reescreva os logs da PMM!'",
+    clues: [
+      { id: "s2_10_srv", name: "Núcleo Eco-02", x: 0.49, y: 0.45, desc: "Servidor de contingência tentando restaurar a vigilância." },
+      { id: "s2_10_ch", name: "Chave Mestra T2", x: 0.18, y: 0.82, desc: "Desarma o bloqueio de emergência da plataforma." },
+      { id: "s2_10_arq", name: "Arquivo Ferro", x: 0.62, y: 0.70, desc: "Prova que o Eco-02 já estava previsto no plano original." },
+      { id: "s2_10_rd", name: "Canal Aberto", x: 0.88, y: 0.68, desc: "Transmite a queda definitiva da rede." }
+    ],
+    decoys: [{ id: "s2_d10", name: "LED Fantasma", x: 0.34, y: 0.62, penalty: 12, msg: "Falsa pista! Sensor inativo (-12s)." }],
+    questions: [
+      { q: "O Eco-02 é apenas um espelho vazio...", type: "lie", proof: "s2_10_srv", bpm: 124 },
+      { q: "Não existe reversão física para esta plataforma...", type: "lie", proof: "s2_10_ch", bpm: 128 },
+      { q: "O Coronel Ferro nunca soube deste projeto...", type: "lie", proof: "s2_10_arq", bpm: 122 },
+      { q: "Ninguém vai acreditar em mais um relatório seu...", type: "doubt", altProof: "s2_10_rd", bpm: 110 }
     ]
   }
 ];
@@ -1364,17 +1517,137 @@ const ACTS_S2 = [
 const TRANS_S2 = {
   1: {
     kicker: "TEMPORADA 2 • ATO 1 → ATO 2",
+    title: "ECO NA MARÉ ALTA",
+    gtaCoords: "23.560° S • 46.601° W // FAROL SUBMERSO",
+    gtaLoc: "FAROL SUBMERSO",
+    fromPt: { x: 0.22, y: 0.70, label: "CAIS FANTASMA" },
+    toPt:   { x: 0.68, y: 0.34, label: "FAROL VLF" },
+    distText: "4.4 km",
+    assetKey: "ato3",
+    objective: "OBJETIVO: INTERCEPTAR VESPERA NO FAROL",
+    pages: [
+      "O rádio VLF confirmou o pior: o sindicato não caiu com o bunker — ele apenas mudou de frequência.",
+      "Dante ativa o modo espectral do visor para seguir o rastro invisível sobre a água."
+    ]
+  },
+  2: {
+    kicker: "TEMPORADA 2 • ATO 2 → ATO 3",
+    title: "MEMÓRIA EM SILÍCIO",
+    gtaCoords: "23.544° S • 46.625° W // COFRE DE SILÍCIO",
+    gtaLoc: "COFRE DE SILÍCIO",
+    fromPt: { x: 0.68, y: 0.34, label: "FAROL VLF" },
+    toPt:   { x: 0.38, y: 0.56, label: "COFRE SILÍCIO" },
+    distText: "3.9 km",
+    assetKey: "ato1",
+    objective: "OBJETIVO: AUDITAR O ARQUIVISTA",
+    pages: [
+      "Com a Chave de Fase, o foco tático alcança blocos frios que antes pareciam vazios.",
+      "No Cofre de Silício, o Curador Valente-Zero guarda a identidade do novo Arquiteto."
+    ]
+  },
+  3: {
+    kicker: "TEMPORADA 2 • ATO 3 → ATO 4",
+    title: "O RASTRO DO DINHEIRO",
+    gtaCoords: "23.553° S • 46.638° W // CÂMARA DE COMPENSAÇÃO",
+    gtaLoc: "CÂMARA DE COMPENSAÇÃO",
+    fromPt: { x: 0.38, y: 0.56, label: "COFRE SILÍCIO" },
+    toPt:   { x: 0.55, y: 0.74, label: "COMPENSAÇÃO" },
+    distText: "2.8 km",
+    assetKey: "ato2",
+    objective: "OBJETIVO: QUEBRAR O SIGILO FINANCEIRO",
+    pages: [
+      "As assinaturas clonadas levam direto para a mesa da Auditora Mirian Solis.",
+      "Cada centavo desviado da Operação Sombra Zero alimentou a próxima fase do plano."
+    ]
+  },
+  4: {
+    kicker: "TEMPORADA 2 • ATO 4 → ATO 5",
+    title: "FROTA SEM BANDEIRA",
+    gtaCoords: "23.571° S • 46.615° W // DIQUE SECO SUL",
+    gtaLoc: "DIQUE SECO SUL",
+    fromPt: { x: 0.55, y: 0.74, label: "COMPENSAÇÃO" },
+    toPt:   { x: 0.28, y: 0.62, label: "DIQUE SECO" },
+    distText: "4.2 km",
+    assetKey: "ato2",
+    objective: "OBJETIVO: RASTREAR OS RACKS BLINDADOS",
+    pages: [
+      "Os US$ 6 milhões da câmara pagaram uma barcaça fantasma no Dique Seco Sul.",
+      "Os registros da eclusa mostram que a carga saiu sob cobertura interna."
+    ]
+  },
+  5: {
+    kicker: "TEMPORADA 2 • ATO 5 → ATO 6",
+    title: "FIBRA SOB AS ÁGUAS",
+    gtaCoords: "23.582° S • 46.605° W // TÚNEL SUBFLUVIAL",
+    gtaLoc: "TÚNEL SUBFLUVIAL",
+    fromPt: { x: 0.28, y: 0.62, label: "DIQUE SECO" },
+    toPt:   { x: 0.64, y: 0.48, label: "TÚNEL SUBFLUVIAL" },
+    distText: "3.1 km",
+    assetKey: "ato3",
+    objective: "OBJETIVO: LOCALIZAR A DERIVAÇÃO DE FIBRA",
+    pages: [
+      "O manifesto da barcaça aponta para o Túnel Subfluvial, fora dos mapas públicos.",
+      "Ali, Eng. Túlio Arantes escondeu o tronco que religa a rede à superfície."
+    ]
+  },
+  6: {
+    kicker: "TEMPORADA 2 • ATO 6 → ATO 7",
+    title: "SINAL EM ÓRBITA",
+    gtaCoords: "23.532° S • 46.640° W // ESTAÇÃO DE SATÉLITE",
+    gtaLoc: "ESTAÇÃO DE SATÉLITE",
+    fromPt: { x: 0.64, y: 0.48, label: "TÚNEL SUBFLUVIAL" },
+    toPt:   { x: 0.34, y: 0.26, label: "ESTAÇÃO SATÉLITE" },
+    distText: "6.0 km",
+    assetKey: "ato1",
+    objective: "OBJETIVO: INTERROMPER O UPLINK NORTE",
+    pages: [
+      "A derivação sobe direto para uma estação de satélite comercial.",
+      "Se o burst escapar da atmosfera, o Eco-02 se torna impossível de desligar."
+    ]
+  },
+  7: {
+    kicker: "TEMPORADA 2 • ATO 7 → ATO 8",
+    title: "A DIVISÃO ZERO",
+    gtaCoords: "23.549° S • 46.650° W // QUARTEL FANTASMA",
+    gtaLoc: "QUARTEL FANTASMA",
+    fromPt: { x: 0.34, y: 0.26, label: "ESTAÇÃO SATÉLITE" },
+    toPt:   { x: 0.58, y: 0.68, label: "DIVISÃO ZERO" },
+    distText: "4.8 km",
+    assetKey: "ato4",
+    objective: "OBJETIVO: DESMANTELAR O APOIO INTERNO",
+    pages: [
+      "Os tokens orbitais foram autorizados por um quartel que oficialmente não existe mais.",
+      "O Major Silveira ainda mantém patrulhas fora do radar protegendo a Usina."
+    ]
+  },
+  8: {
+    kicker: "TEMPORADA 2 • ATO 8 → ATO 9",
+    title: "CORRENTE DE ALTA TENSÃO",
+    gtaCoords: "23.589° S • 46.614° W // USINA DE MARÉ",
+    gtaLoc: "USINA DE MARÉ",
+    fromPt: { x: 0.58, y: 0.68, label: "DIVISÃO ZERO" },
+    toPt:   { x: 0.74, y: 0.46, label: "USINA MARÉ" },
+    distText: "5.7 km",
+    assetKey: "ato3",
+    objective: "OBJETIVO: CONTER O DESVIO ENERGÉTICO",
+    pages: [
+      "Com o código da trava térmica em mãos, Dante avança para a Usina de Maré.",
+      "É preciso isolar a carga antes que o núcleo entre em regime crítico."
+    ]
+  },
+  9: {
+    kicker: "TEMPORADA 2 • ATO 9 → ATO 10",
     title: "SUBMERSÃO NO ECO-02",
     gtaCoords: "23.602° S • 46.571° W // PLATAFORMA ECO-02",
     gtaLoc: "PLATAFORMA ECO-02",
-    fromPt: { x: 0.25, y: 0.72, label: "CAIS FANTASMA" },
-    toPt:   { x: 0.78, y: 0.28, label: "ECO-02" },
+    fromPt: { x: 0.74, y: 0.46, label: "USINA MARÉ" },
+    toPt:   { x: 0.84, y: 0.24, label: "ECO-02" },
     distText: "8.6 km",
     assetKey: "ato4",
     objective: "OBJETIVO: ENCERRAR O NÚCLEO ECO-02",
     pages: [
-      "Com o pacote cifrado em mãos, Dante confirma que o Eco-02 era o plano de contingência do sindicato.",
-      "A chuva volta a cair sobre a baía enquanto o Capitão parte para o último confronto da Temporada 2."
+      "Com a carga isolada, o radar trava na Plataforma Eco-02.",
+      "É o confronto definitivo da Temporada 2 contra o Diretor Kael."
     ]
   }
 };
@@ -1418,6 +1691,14 @@ function switchSeason(num) {
   }
   const subEl = document.querySelector(".game-sub");
   if (subEl) subEl.textContent = SEASON_META[num].sub;
+  const scanBtn = document.getElementById("btnScanMode");
+  const freqBar = document.getElementById("s2FreqBar");
+  if (scanBtn) {
+    scanBtn.classList.toggle("s2-on", num === 2);
+    if (num !== 2) { spectralMode = false; scanBtn.classList.remove("active"); }
+  }
+  if (freqBar) freqBar.classList.toggle("active", num === 2 && spectralMode);
+  loadSave();
   refreshSeasonLockState();
   playBeep(num === 2 ? 760 : 580, 0.08, "triangle", 0.07);
 }
@@ -1818,7 +2099,7 @@ document.getElementById("btnSkipPrologue").onclick = () => { clearInterval(proTi
 let investTimer = null, timeLeft = 150, timerPaused = false;
 let lantern = { x: 0.5, y: 0.5 }; // screen normalized (0..1)
 let camX = 0.5; // panoramic camera horizontal position (0..1)
-let isDraggingScene = false, dragStartX = 0, dragStartCam = 0.5, pointerMoved = false;
+let isDraggingScene = false, dragStartX = 0, dragStartCam = 0.5, pointerMoved = false, spectralMode = false;
 
 
 function stopTimers() { clearInterval(investTimer); clearInterval(miniTimerInt); clearInterval(miniBarInt); }
@@ -2368,6 +2649,16 @@ function drawScene(t = 0) {
     sceneCtx.beginPath(); sceneCtx.arc(hx, hy, pr, 0, Math.PI * 2); sceneCtx.stroke();
     sceneCtx.restore();
   }
+  if (currentSeason === 2 && spectralMode) {
+    sceneCtx.save();
+    sceneCtx.strokeStyle = "rgba(167, 139, 250, 0.22)";
+    sceneCtx.lineWidth = 1.4;
+    for (let ry = 0; ry < h; ry += 32) {
+      const wave = Math.sin(t * 0.08 + ry * 0.05) * 6;
+      sceneCtx.beginPath(); sceneCtx.moveTo(0, ry); sceneCtx.lineTo(w, ry + wave * 0.25); sceneCtx.stroke();
+    }
+    sceneCtx.restore();
+  }
   // Cantoneiras HUD da Bodycam
   sceneCtx.strokeStyle = "rgba(0,229,255,0.35)"; sceneCtx.lineWidth = 2;
   [[10,10,1,1],[w-10,10,-1,1],[10,h-38,1,-1],[w-10,h-38,-1,-1]].forEach(([x,y,dx,dy]) => {
@@ -2396,6 +2687,17 @@ let lastTouchX = 0, lastTouchY = 0;
 
 let panMapMode = false, dragStartY = 0, multiTouchPan = false;
 
+const btnScanMode = document.getElementById("btnScanMode");
+if (btnScanMode) {
+  btnScanMode.onclick = (ev) => {
+    ev.stopPropagation();
+    spectralMode = !spectralMode;
+    btnScanMode.classList.toggle("active", spectralMode);
+    const freqBar = document.getElementById("s2FreqBar");
+    if (freqBar) freqBar.classList.toggle("active", currentSeason === 2 && spectralMode);
+    playBeep(spectralMode ? 940 : 520, 0.08, "sine", 0.08);
+  };
+}
 const btnPanMode = document.getElementById("btnPanMode");
 if (btnPanMode) {
   btnPanMode.onclick = (ev) => {
@@ -2490,7 +2792,7 @@ function onSceneEnd(e) {
     if (dist < 48) {
       if (!state.found.includes(c.id)) {
         state.found.push(c.id); runStats.cluesFound++;
-        if (c.name.toUpperCase().includes("LENTE") || c.name.toUpperCase().includes("UPGRADE")) {
+        if (c.name.toUpperCase().includes("LENTE") || c.name.toUpperCase().includes("UPGRADE") || c.id === "s2_2_chave") {
           state.torchLevel = Math.min(3, (state.torchLevel || 1) + 1);
         }
         saveGame();
@@ -2891,7 +3193,7 @@ function nextQuestion() {
     else showEnding("sombrio");
     return;
   }
-  if (currentSeason === 2 && actId === 2) {
+  if (currentSeason === 2 && actId === 10) {
     if (qHits >= 3) showScreen("choiceScreen");
     else showEnding("sombrio");
     return;
@@ -3044,10 +3346,10 @@ function showEnding(key) {
   document.getElementById("perfTorch").textContent = `LV.${state.torchLevel || 1} • ${state.droneCode ? "OVR ON" : "OVR OFF"}`;
 
   let best = null;
-  try { best = JSON.parse(localStorage.getItem("ps_best_run") || "null"); } catch (err) {}
+  try { best = JSON.parse(localStorage.getItem(activeBestKey()) || "null"); } catch (err) {}
   if (!best || score > best.score) {
     best = { score, grade, accPct, ending: e.title };
-    try { localStorage.setItem("ps_best_run", JSON.stringify(best)); } catch (err) {}
+    try { localStorage.setItem(activeBestKey(), JSON.stringify(best)); } catch (err) {}
     document.getElementById("perfRecord").textContent = `🏆 NOVO RECORDE! ${best.grade} (${Math.max(0, best.score)} PTS)`;
   } else {
     document.getElementById("perfRecord").textContent = `MELHOR RECORDE: ${best.grade} (${Math.max(0, best.score)} PTS • ${best.accPct}% acerto)`;
@@ -3056,7 +3358,7 @@ function showEnding(key) {
   const copyBtn = document.getElementById("btnCopyReport");
   if (copyBtn) {
     copyBtn.onclick = () => {
-      const txt = `PORTO SOMBRA v7.30 • ${e.title} | Patente: ${grade} (${Math.max(0, score)} pts) | Pistas: ${runStats.cluesFound}/${totalClues} | Interrogatório: ${accPct}% (${runStats.qCorrect}/${runStats.qAnswered}) | Falsas: ${runStats.decoysHit} (-${runStats.penaltySec}s) | Dicas: ${runStats.hintsUsed}`;
+      const txt = `PORTO SOMBRA v7.32 • ${e.title} | Patente: ${grade} (${Math.max(0, score)} pts) | Pistas: ${runStats.cluesFound}/${totalClues} | Interrogatório: ${accPct}% (${runStats.qCorrect}/${runStats.qAnswered}) | Falsas: ${runStats.decoysHit} (-${runStats.penaltySec}s) | Dicas: ${runStats.hintsUsed}`;
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(txt).then(() => { copyBtn.textContent = "✅ COPIADO!"; setTimeout(() => copyBtn.textContent = "📋 COPIAR RESUMO", 1800); }).catch(() => {});
       }
@@ -3145,7 +3447,7 @@ document.getElementById("btnInstallPwa").onclick = async () => {
 };
 
 if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=730").then(r => r.update()).catch(() => {}));
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=732").then(r => r.update()).catch(() => {}));
 }
 
 loadSave();
