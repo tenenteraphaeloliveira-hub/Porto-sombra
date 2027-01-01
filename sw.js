@@ -1,4 +1,4 @@
-const CACHE_NAME = "porto-sombra-v7-22-pwa";
+const CACHE_NAME = "porto-sombra-v7-23-pwa";
 const ASSETS = [
   "./",
   "./index.html",
