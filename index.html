@@ -40,13 +40,11 @@
     }
     .screen.active { display: flex; }
 
-    /* Background Canvas (Rain / Effects) */
     #fxCanvas {
       position: absolute; inset: 0; width: 100%; height: 100%;
       pointer-events: none; z-index: 5;
     }
 
-    /* Buttons */
     .btn {
       background: rgba(0, 229, 255, 0.12); color: var(--cyan);
       border: 1px solid var(--cyan); border-radius: 6px;
@@ -66,11 +64,11 @@
     /* TITLE SCREEN */
     #titleScreen {
       justify-content: space-between; padding: 28px 20px 24px;
-      background-size: cover; background-position: center;
+      background-color: #060a14; background-size: cover; background-position: center;
     }
     .title-overlay {
       position: absolute; inset: 0; z-index: 1;
-      background: linear-gradient(180deg, rgba(5,7,12,0.82) 0%, rgba(5,7,12,0.35) 45%, rgba(5,7,12,0.95) 100%);
+      background: linear-gradient(180deg, rgba(5,7,12,0.78) 0%, rgba(5,7,12,0.25) 45%, rgba(5,7,12,0.94) 100%);
     }
     .title-top, .title-bottom { position: relative; z-index: 6; }
     .badge {
@@ -83,9 +81,7 @@
       color: #fff; text-shadow: 0 0 18px rgba(0, 229, 255, 0.6); line-height: 1;
     }
     .game-sub { font-size: 12px; color: var(--muted); letter-spacing: 1.5px; }
-    .endings-bar {
-      display: flex; gap: 8px; margin-top: 14px;
-    }
+    .endings-bar { display: flex; gap: 8px; margin-top: 14px; }
     .end-pill {
       font-size: 11px; padding: 4px 8px; border-radius: 4px;
       background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
@@ -97,9 +93,7 @@
     .menu-row .btn { flex: 1; }
 
     /* PROLOGUE SCREEN */
-    #prologueScreen {
-      justify-content: flex-end; padding: 20px; background: #03050a;
-    }
+    #prologueScreen { justify-content: flex-end; padding: 20px; background: #03050a; }
     #prologueCanvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; }
     .prologue-box {
       position: relative; z-index: 6; background: var(--panel);
@@ -122,10 +116,14 @@
     .hud-timer.paused { color: var(--amber); }
     .hud-timer.danger { color: var(--red); animation: pulse 0.8s infinite; }
     @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.45; } }
-    .scene-wrap {
-      position: relative; flex: 1; overflow: hidden; touch-action: none;
-    }
+    .scene-wrap { position: relative; flex: 1; overflow: hidden; touch-action: none; }
     #sceneCanvas { width: 100%; height: 100%; display: block; }
+    .hint-bar {
+      position: absolute; bottom: 8px; left: 10px; right: 10px; z-index: 15;
+      text-align: center; font-size: 11px; color: rgba(230,241,255,0.75);
+      background: rgba(5,8,16,0.75); padding: 5px 8px; border-radius: 6px;
+      pointer-events: none;
+    }
     .hud-bottom {
       position: relative; z-index: 20; display: flex; gap: 8px; padding: 10px 12px;
       background: rgba(5, 8, 16, 0.95); border-top: 1px solid var(--border);
@@ -149,11 +147,10 @@
     .bpm-val.high { color: var(--red); }
     #ecgCanvas { width: 110px; height: 26px; display: block; }
     .suspect-stage {
-      position: relative; height: 210px; background: #090e1a;
-      border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: center;
-      overflow: hidden;
+      position: relative; height: 200px; background: #090e1a;
+      border-bottom: 1px solid var(--border); overflow: hidden;
     }
-    #suspectCanvas { width: 100%; height: 100%; }
+    #suspectCanvas { width: 100%; height: 100%; display: block; }
     .dialog-area {
       flex: 1; padding: 14px; display: flex; flex-direction: column; justify-content: space-between;
       overflow-y: auto; gap: 12px;
@@ -162,10 +159,7 @@
       background: var(--panel); border-left: 3px solid var(--cyan);
       padding: 14px; border-radius: 6px; font-size: 14px; line-height: 1.5;
     }
-    .feedback-box {
-      padding: 10px 12px; border-radius: 6px; font-size: 13px; display: none;
-      line-height: 1.4;
-    }
+    .feedback-box { padding: 10px 12px; border-radius: 6px; font-size: 13px; display: none; line-height: 1.4; }
     .feedback-box.ok { background: rgba(0, 230, 118, 0.14); border: 1px solid var(--green); color: #b9f6ca; }
     .feedback-box.err { background: rgba(255, 42, 85, 0.14); border: 1px solid var(--red); color: #ffccd5; }
     .interrog-btns { display: flex; flex-direction: column; gap: 8px; }
@@ -234,7 +228,7 @@
   <section id="titleScreen" class="screen active">
     <div class="title-overlay"></div>
     <div class="title-top">
-      <span class="badge">PMM // ARQUIVO CONFIDENCIAL v7.1</span>
+      <span class="badge">PMM // ARQUIVO CONFIDENCIAL v7.2</span>
       <h1 class="game-title">PORTO SOMBRA</h1>
       <div class="game-sub">CAP. DANTE VALENTE • OPERAÇÃO TECH-NOIR</div>
       <div class="endings-bar">
@@ -282,6 +276,7 @@
     <div id="radioToast" class="radio-toast"></div>
     <div class="scene-wrap" id="sceneWrap">
       <canvas id="sceneCanvas"></canvas>
+      <div class="hint-bar">🔦 Arraste para iluminar o cenário • Toque nos objetos brilhantes</div>
     </div>
     <div class="hud-bottom">
       <button id="btnNotebook" class="btn btn-ghost">📓 CADERNETA</button>
@@ -372,7 +367,7 @@
     <button class="btn btn-primary" onclick="goTitle()">🏠 VOLTAR AO MENU INICIAL</button>
   </section>
 
-  <!-- MODAL DE PISTA / CADERNETA / ARTES -->
+  <!-- MODAL -->
   <div id="modalBg" class="modal-bg">
     <div class="modal-card">
       <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -385,7 +380,7 @@
 </div>
 
 <script>
-// ==================== DADOS DA CAMPANHA ====================
+const VER = "?v=72";
 const PROLOGUE = [
   { tag: "CENA 1 / 4 — A CIDADE", text: "PORTO SOMBRA, 22h47. A chuva nunca lava essa cidade — só esconde os rastros de quem manda nela." },
   { tag: "CENA 2 / 4 — O MOTIVO", text: "Há 48 horas, minha esposa — Dra. Helena Valente, engenheira-chefe da Aegis NeuroTech — recusou entregar ao governo o protocolo que bloqueia invasões neurais." },
@@ -395,596 +390,13 @@ const PROLOGUE = [
 
 const ACTS = [
   {
-    id: 1, name: "ATO 1 — 84º ANDAR (TORRE AEGIS)", assetKey: "ato1", time: 150, suspect: "Clara Mendes (Assistente)", askCount: 3,
+    id: 1, name: "ATO 1 — 84º ANDAR (TORRE AEGIS)", assetKey: "ato1", time: 150, suspect: "Clara Mendes (Assistente)", susColor: "#00e5ff", askCount: 3,
     clues: [
-      { id: "c1_term", name: "Terminal Holográfico", x: 0.22, y: 0.45, desc: "Registro mostra que a reunião das 22h foi cancelada às 18h30 por Clara." },
-      { id: "c1_cofre", name: "Registro do Cofre Biométrico", x: 0.78, y: 0.35, desc: "Aberto às 20h14 com a senha mestre administrativa — sem uso de biometria." },
-      { id: "c1_vidro", name: "Vidro Panorâmico Trincado", x: 0.52, y: 0.25, desc: "Estilhaços concentrados do lado externo: impacto feito de DENTRO para fora." },
-      { id: "c1_cafe", name: "Caneca de Café no Chão", x: 0.36, y: 0.74, desc: "Resíduo químico detectado: sedativo de ação rápida (Midazolam sintético)." },
-      { id: "c1_cracha", name: "Crachá de Acesso Doca 09", x: 0.74, y: 0.76, desc: "Cartão temporário da zona portuária encontrado atrás da mesa." }
+      { id: "c1_term", icon: "💻", name: "Terminal Holográfico", x: 0.22, y: 0.48, desc: "Registro mostra que a reunião das 22h foi cancelada às 18h30 por Clara." },
+      { id: "c1_cofre", icon: "🔐", name: "Cofre Biométrico", x: 0.80, y: 0.36, desc: "Aberto às 20h14 com a senha mestre administrativa — sem uso de biometria." },
+      { id: "c1_vidro", icon: "🪟", name: "Vidro Trincado", x: 0.50, y: 0.22, desc: "Estilhaços concentrados do lado externo: impacto feito de DENTRO para fora." },
+      { id: "c1_cafe", icon: "☕", name: "Caneca de Café", x: 0.34, y: 0.72, desc: "Resíduo químico detectado: sedativo de ação rápida (Midazolam sintético)." },
+      { id: "c1_cracha", icon: "🪪", name: "Crachá Doca 09", x: 0.74, y: 0.74, desc: "Cartão temporário da zona portuária encontrado atrás da mesa." }
     ],
     questions: [
-      { q: "Saí às 20h, Helena tinha reunião fechada às 22h...", type: "lie", proof: "c1_term", bpm: 112 },
-      { q: "Usaram a digital dela à força para abrir o cofre...", type: "lie", proof: "c1_cofre", bpm: 118 },
-      { q: "A invasão foi pela fachada, quebraram o vidro de fora para dentro...", type: "lie", proof: "c1_vidro", bpm: 115 },
-      { q: "Servi o café às 19h50 e ela estava perfeitamente alerta...", type: "lie", proof: "c1_cafe", bpm: 124 },
-      { q: "Fui chantageada por um contato anônimo, não sei para onde levaram...", type: "doubt", proof: null, bpm: 98 }
-    ]
-  },
-  {
-    id: 2, name: "ATO 2 — DOCA 09 (GALPÃO PORTUÁRIO)", assetKey: "ato2", time: 160, suspect: "Nádia 'Sinal' (Técnica)", askCount: 4,
-    clues: [
-      { id: "c2_srv", name: "Servidor Portátil Clandestino", x: 0.20, y: 0.38, desc: "Log de invasão direta às câmeras do 84º andar da Torre Aegis." },
-      { id: "c2_luva", name: "Luva Cirúrgica no Chão", x: 0.45, y: 0.78, desc: "Vestígio de DNA compatível com Dra. Helena Valente." },
-      { id: "c2_imp", name: "Impressora de Crachás", x: 0.76, y: 0.42, desc: "Fila de impressão com 3 credenciais falsificadas da Aegis." },
-      { id: "c2_carta", name: "Tablet de Carta Náutica", x: 0.55, y: 0.32, desc: "Rota traçada do Cais 09 direto para o cargueiro MV Leviatã." },
-      { id: "c2_comb", name: "Recibo de Combustível Náutico", x: 0.82, y: 0.74, desc: "Abastecimento de lancha rápida registrado hoje às 21h10." }
-    ],
-    questions: [
-      { q: "Só faço manutenção no porto, nunca encostei na Torre Aegis...", type: "lie", proof: "c2_srv", bpm: 116 },
-      { q: "Nunca trouxeram nenhuma refém para dentro deste galpão...", type: "lie", proof: "c2_luva", bpm: 122 },
-      { q: "Eu não falsifico credenciais físicas...", type: "lie", proof: "c2_imp", bpm: 114 },
-      { q: "Levaram sua esposa numa van blindada pela rodovia sul...", type: "lie", proof: "c2_carta", bpm: 126 },
-      { q: "O Cais 09 está parado e sem combustível desde ontem...", type: "lie", proof: "c2_comb", bpm: 119 },
-      { q: "O convés tem drones letais e eu não tenho como desligar...", type: "doubt", proof: null, bpm: 96 }
-    ]
-  },
-  {
-    id: 3, name: "ATO 3 — MV LEVIATÃ (PONTE DE COMANDO)", assetKey: "ato3", time: 160, suspect: "Espectro (Mercenário)", askCount: 3,
-    clues: [
-      { id: "c3_sat", name: "Transmissor Satelital (Upload 78%)", x: 0.25, y: 0.34, desc: "Transferindo protocolo neural diretamente para servidor governamental." },
-      { id: "c3_cont", name: "Tablet de Contrato Mercenário", x: 0.55, y: 0.52, desc: "Cláusula de eliminação da refém assinada por 'Arquiteto'." },
-      { id: "c3_jam", name: "Módulo de Jammer Tático", x: 0.80, y: 0.36, desc: "Falha térmica intermitente — sinal cai a cada 40 segundos." },
-      { id: "c3_maleta", name: "Maleta de Estabilizador Neural", x: 0.34, y: 0.76, desc: "Contém 2 doses intactas do antídoto para despertar Helena." },
-      { id: "c3_nota", name: "Bilhete de Override", x: 0.74, y: 0.78, desc: "Sequência de emergência anotada no painel: 1 - 3 - 4 - 2." }
-    ],
-    questions: [
-      { q: "Isso é só espionagem corporativa entre empresas rivais...", type: "lie", proof: "c3_sat", bpm: 114 },
-      { q: "Sem nome — e ninguém deu ordem para matar sua esposa...", type: "lie", proof: "c3_cont", bpm: 128 },
-      { q: "Meu bloqueador militar mantém esta ponte 100% blindada sem falhas...", type: "lie", proof: "c3_jam", bpm: 112 },
-      { q: "Não existe antídoto a bordo para acordar sua esposa...", type: "lie", proof: "c3_maleta", bpm: 120 },
-      { q: "Mais um passo e eu aciono a sobrecarga neural agora mesmo!", type: "doubt", proof: null, bpm: 102 }
-    ]
-  },
-  {
-    id: 4, name: "ATO 4 — BUNKER DO ARQUITETO", assetKey: "ato4", time: 180, suspect: "Cel. Ferro & Arthur Vance", askCount: 4,
-    radioMsg: "📻 DRA. HELENA: 'Dante, estou no canal seguro! O servidor central está em 94%. Pegue as provas do bunker antes de confrontá-los!'",
-    clues: [
-      { id: "c4_ordem", name: "Ordem de Operação 'Sombra Zero'", x: 0.16, y: 0.76, desc: "Assinada pelo Cel. Ferro autorizando cobertura policial ao sequestro." },
-      { id: "c4_off", name: "Extrato de Pagamento Offshore", x: 0.54, y: 0.68, desc: "Transferência de US$ 4 milhões para a célula mercenária de Espectro." },
-      { id: "c4_srv", name: "Servidor de Upload (94%)", x: 0.36, y: 0.45, desc: "Ativo em tempo real — integrando o protocolo neural à rede da cidade." },
-      { id: "c4_lic", name: "Contrato de Licenciamento Aegis", x: 0.64, y: 0.72, desc: "Acordo secreto de vigilância neural em massa entre Aegis e Secretaria." },
-      { id: "c4_omega", name: "Cartão de Acesso Nível Ômega", x: 0.22, y: 0.84, desc: "Credencial biométrica exclusiva de Arthur Vance registrada na porta." },
-      { id: "c4_radio", name: "Módulo de Transmissão Pública — Rádio PMM", x: 0.78, y: 0.76, desc: "Capaz de transmitir provas em rede aberta para todas as viaturas." }
-    ],
-    questions: [
-      { q: "A PMM jamais cooperou com esse sequestro...", type: "lie", proof: "c4_ordem", bpm: 118 },
-      { q: "Jamais contratamos mercenários ou autorizamos violência...", type: "lie", proof: "c4_off", bpm: 124 },
-      { q: "Esse servidor aqui é apenas um banco de testes desligado...", type: "lie", proof: "c4_srv", bpm: 120 },
-      { q: "Não existe acordo entre a Aegis e o governo para vigilância neural...", type: "lie", proof: "c4_lic", bpm: 122 },
-      { q: "Eu nem sequer tenho acesso físico a este bunker...", type: "lie", proof: "c4_omega", bpm: 116 },
-      { q: "Ninguém lá fora jamais vai acreditar num capitão desertor...", type: "doubt", altProof: "c4_radio", bpm: 105 }
-    ]
-  }
-];
-
-const ENDINGS = {
-  justica: {
-    badge: "FINAL 1 / 3 — LEI E ORDEM", title: "⚖️ FINAL JUSTIÇA", assetKey: "final_justica",
-    text: "Você aciona o Módulo de Transmissão Pública. Em minutos, todas as viaturas de Porto Sombra recebem as provas da Operação Sombra Zero. Sob a chuva do amanhecer, o Cel. Ferro e Arthur Vance saem algemados enquanto você abraça Helena em segurança."
-  },
-  vigilante: {
-    badge: "FINAL 2 / 3 — JUSTIÇA PRÓPRIA", title: "🔥 FINAL VIGILANTE", assetKey: "final_vigilante",
-    text: "Você puxa a alavanca física e incendeia os servidores do bunker, apagando o protocolo neural para sempre. Sem distintivo e sem olhar para trás, você e Helena desaparecem na névoa neon de Porto Sombra."
-  },
-  sombrio: {
-    badge: "FINAL 3 / 3 — COLAPSO", title: "👁️ FINAL SOMBRIO", assetKey: "final_sombrio",
-    text: "Sem provas suficientes para derrubá-los, o upload atinge 100%. Você consegue resgatar Helena e fugir de lancha pela baía tempestuosa, mas atrás de vocês Porto Sombra acende sob holofotes vermelhos e drones de vigilância total."
-  }
-};
-
-// ==================== ESTADO & ASSETS ====================
-const SAVE_KEY = "porto_sombra_save_v7";
-let state = { actIdx: 0, found: [], droneCode: false, endings: {}, audio: true };
-let assets = {};
-const ASSET_LIST = [
-  { key: "capa", label: "Capa Inicial", path: "./assets/capa.jpg" },
-  { key: "ato1", label: "Ato 1 — 84º Andar", path: "./assets/ato1.jpg" },
-  { key: "ato2", label: "Ato 2 — Doca 09", path: "./assets/ato2.jpg" },
-  { key: "ato3", label: "Ato 3 — MV Leviatã", path: "./assets/ato3.jpg" },
-  { key: "ato4", label: "Ato 4 — Bunker", path: "./assets/ato4.jpg" },
-  { key: "final_justica", label: "Final Justiça", path: "./assets/final_justica.jpg" },
-  { key: "final_vigilante", label: "Final Vigilante", path: "./assets/final_vigilante.jpg" },
-  { key: "final_sombrio", label: "Final Sombrio", path: "./assets/final_sombrio.jpg" }
-];
-
-function loadDefaultAssets() {
-  ASSET_LIST.forEach(a => {
-    const saved = localStorage.getItem("ps_img_" + a.key);
-    const img = new Image();
-    img.onload = () => { assets[a.key] = img; if (a.key === "capa") applyTitleBg(); };
-    img.src = saved || a.path;
-  });
-}
-
-function applyTitleBg() {
-  const el = document.getElementById("titleScreen");
-  if (assets.capa) el.style.backgroundImage = `url('${assets.capa.src}')`;
-}
-
-function saveGame() {
-  localStorage.setItem(SAVE_KEY, JSON.stringify(state));
-}
-
-function loadSave() {
-  try {
-    const raw = localStorage.getItem(SAVE_KEY);
-    if (raw) state = Object.assign(state, JSON.parse(raw));
-  } catch (e) {}
-  updateTitleUI();
-}
-
-function updateTitleUI() {
-  const btnCont = document.getElementById("btnContinue");
-  if (state.actIdx > 0 || state.found.length > 0) {
-    btnCont.style.display = "flex";
-    btnCont.textContent = `▶ CONTINUAR (ATO ${state.actIdx + 1})`;
-  } else {
-    btnCont.style.display = "none";
-  }
-  ["justica", "vigilante", "sombrio"].forEach(k => {
-    const el = document.getElementById("endPill_" + k);
-    if (state.endings && state.endings[k]) el.classList.add("unlocked");
-  });
-}
-
-// ==================== ÁUDIO PROCEDURAL ====================
-let actx = null;
-function playBeep(freq = 600, dur = 0.08, type = "sine", vol = 0.08) {
-  if (!state.audio) return;
-  try {
-    if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
-    const o = actx.createOscillator(), g = actx.createGain();
-    o.type = type; o.frequency.value = freq;
-    g.gain.setValueAtTime(vol, actx.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + dur);
-    o.connect(g); g.connect(actx.destination);
-    o.start(); o.stop(actx.currentTime + dur);
-  } catch (e) {}
-}
-function vibrate(ms = 30) { if (navigator.vibrate) navigator.vibrate(ms); }
-
-// ==================== CHUVA GLOBAL ====================
-const fxCanvas = document.getElementById("fxCanvas");
-const fxCtx = fxCanvas.getContext("2d");
-let drops = Array.from({ length: 55 }, () => ({ x: Math.random(), y: Math.random(), s: 0.012 + Math.random() * 0.018 }));
-function resizeFx() { fxCanvas.width = fxCanvas.offsetWidth; fxCanvas.height = fxCanvas.offsetHeight; }
-window.addEventListener("resize", resizeFx);
-resizeFx();
-function loopFx() {
-  fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
-  fxCtx.strokeStyle = "rgba(0, 229, 255, 0.22)";
-  fxCtx.lineWidth = 1;
-  fxCtx.beginPath();
-  for (let d of drops) {
-    d.y += d.s; if (d.y > 1) { d.y = 0; d.x = Math.random(); }
-    const x = d.x * fxCanvas.width, y = d.y * fxCanvas.height;
-    fxCtx.moveTo(x, y); fxCtx.lineTo(x - 2, y + 14);
-  }
-  fxCtx.stroke();
-  requestAnimationFrame(loopFx);
-}
-loopFx();
-
-// ==================== NAVEGAÇÃO ====================
-function showScreen(id) {
-  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
-  document.getElementById(id).classList.add("active");
-}
-function goTitle() { stopTimers(); updateTitleUI(); showScreen("titleScreen"); }
-
-// ==================== PRÓLOGO ====================
-let proIdx = 0, proTimer = null;
-function startPrologue() {
-  proIdx = 0; showScreen("prologueScreen"); renderPrologue();
-}
-function renderPrologue() {
-  const p = PROLOGUE[proIdx];
-  document.getElementById("prologueTag").textContent = p.tag;
-  const el = document.getElementById("prologueText");
-  el.textContent = "";
-  let i = 0;
-  clearInterval(proTimer);
-  proTimer = setInterval(() => {
-    el.textContent += p.text[i++];
-    if (i % 4 === 0) playBeep(880, 0.02, "square", 0.02);
-    if (i >= p.text.length) clearInterval(proTimer);
-  }, 22);
-}
-document.getElementById("btnNextPrologue").onclick = () => {
-  clearInterval(proTimer);
-  if (proIdx < PROLOGUE.length - 1) { proIdx++; renderPrologue(); }
-  else startAct(0);
-};
-document.getElementById("btnSkipPrologue").onclick = () => { clearInterval(proTimer); startAct(0); };
-
-// ==================== INVESTIGAÇÃO ====================
-let investTimer = null, timeLeft = 150, timerPaused = false;
-let lantern = { x: 0.5, y: 0.5 };
-const sceneCanvas = document.getElementById("sceneCanvas");
-const sceneCtx = sceneCanvas.getContext("2d");
-
-function stopTimers() {
-  clearInterval(investTimer); clearInterval(miniTimerInt); clearInterval(miniBarInt);
-}
-
-function startAct(idx) {
-  stopTimers();
-  state.actIdx = idx;
-  state.found = [];
-  saveGame();
-  const act = ACTS[idx];
-  timeLeft = act.time;
-  timerPaused = false;
-  document.getElementById("hudAct").textContent = act.name;
-  document.getElementById("btnGoInterrog").disabled = true;
-  updateInvestHud();
-  showScreen("investScreen");
-  resizeScene();
-  drawScene();
-
-  const toast = document.getElementById("radioToast");
-  if (act.radioMsg) {
-    toast.textContent = act.radioMsg; toast.style.display = "block";
-    setTimeout(() => toast.style.display = "none", 6500);
-  } else toast.style.display = "none";
-
-  investTimer = setInterval(() => {
-    if (timerPaused) return;
-    timeLeft--;
-    updateInvestHud();
-    if (timeLeft <= 0) {
-      clearInterval(investTimer);
-      startInterrogation();
-    }
-  }, 1000);
-}
-
-function resizeScene() {
-  sceneCanvas.width = sceneCanvas.offsetWidth;
-  sceneCanvas.height = sceneCanvas.offsetHeight;
-}
-
-function updateInvestHud() {
-  const act = ACTS[state.actIdx];
-  document.getElementById("hudFound").textContent = `PISTAS: ${state.found.length} / ${act.clues.length}`;
-  const m = String(Math.floor(timeLeft / 60)).padStart(2, "0");
-  const s = String(timeLeft % 60).padStart(2, "0");
-  const tEl = document.getElementById("hudTimer");
-  tEl.textContent = timerPaused ? `⏸ ${m}:${s}` : `${m}:${s}`;
-  tEl.className = "hud-timer" + (timerPaused ? " paused" : (timeLeft <= 25 ? " danger" : ""));
-  document.getElementById("btnGoInterrog").disabled = state.found.length < Math.min(3, act.clues.length);
-}
-
-function drawScene() {
-  const w = sceneCanvas.width, h = sceneCanvas.height;
-  const act = ACTS[state.actIdx];
-  sceneCtx.clearRect(0, 0, w, h);
-
-  // Fundo (Imagem ou Procedural)
-  const img = assets[act.assetKey];
-  if (img) {
-    const scale = Math.max(w / img.width, h / img.height);
-    const iw = img.width * scale, ih = img.height * scale;
-    sceneCtx.drawImage(img, (w - iw) / 2, (h - ih) / 2, iw, ih);
-  } else {
-    const g = sceneCtx.createLinearGradient(0, 0, 0, h);
-    g.addColorStop(0, "#0b1426"); g.addColorStop(1, "#04070e");
-    sceneCtx.fillStyle = g; sceneCtx.fillRect(0, 0, w, h);
-    sceneCtx.strokeStyle = "rgba(0,229,255,0.12)";
-    for (let i = 0; i < w; i += 36) { sceneCtx.beginPath(); sceneCtx.moveTo(i, 0); sceneCtx.lineTo(i, h); sceneCtx.stroke(); }
-    for (let j = 0; j < h; j += 36) { sceneCtx.beginPath(); sceneCtx.moveTo(0, j); sceneCtx.lineTo(w, j); sceneCtx.stroke(); }
-  }
-
-  // Marcadores de Pistas
-  act.clues.forEach(c => {
-    const cx = c.x * w, cy = c.y * h;
-    const isFound = state.found.includes(c.id);
-    const dist = Math.hypot(cx - lantern.x * w, cy - lantern.y * h);
-    if (isFound || dist < 95) {
-      sceneCtx.beginPath();
-      sceneCtx.arc(cx, cy, isFound ? 10 : 14, 0, Math.PI * 2);
-      sceneCtx.strokeStyle = isFound ? "#00e676" : "#00e5ff";
-      sceneCtx.lineWidth = 2;
-      sceneCtx.stroke();
-      if (!isFound) {
-        sceneCtx.fillStyle = "rgba(0, 229, 255, 0.22)";
-        sceneCtx.fill();
-      }
-    }
-  });
-
-  // Máscara da Lanterna Tática
-  const lx = lantern.x * w, ly = lantern.y * h;
-  const rad = sceneCtx.createRadialGradient(lx, ly, 35, lx, ly, 150);
-  rad.addColorStop(0, "rgba(0,0,0,0)");
-  rad.addColorStop(1, "rgba(2,4,10,0.88)");
-  sceneCtx.fillStyle = rad;
-  sceneCtx.fillRect(0, 0, w, h);
-}
-
-function handleScenePointer(e, isTap) {
-  const rect = sceneCanvas.getBoundingClientRect();
-  const px = (e.touches ? e.touches[0].clientX : e.clientX) - rect.left;
-  const py = (e.touches ? e.touches[0].clientY : e.clientY) - rect.top;
-  lantern.x = Math.max(0, Math.min(1, px / rect.width));
-  lantern.y = Math.max(0, Math.min(1, py / rect.height));
-  drawScene();
-
-  if (isTap) {
-    const act = ACTS[state.actIdx];
-    for (let c of act.clues) {
-      const dist = Math.hypot(c.x * rect.width - px, c.y * rect.height - py);
-      if (dist < 36) {
-        if (!state.found.includes(c.id)) {
-          state.found.push(c.id);
-          saveGame();
-          playBeep(920, 0.12, "triangle", 0.1);
-          vibrate(40);
-        }
-        openClueModal(c);
-        updateInvestHud();
-        drawScene();
-        break;
-      }
-    }
-  }
-}
-
-sceneCanvas.addEventListener("touchstart", e => handleScenePointer(e, true), { passive: true });
-sceneCanvas.addEventListener("touchmove", e => handleScenePointer(e, false), { passive: true });
-sceneCanvas.addEventListener("mousedown", e => handleScenePointer(e, true));
-sceneCanvas.addEventListener("mousemove", e => { if (e.buttons) handleScenePointer(e, false); });
-
-function openClueModal(c) {
-  timerPaused = true; updateInvestHud();
-  document.getElementById("modalTitle").textContent = "🔍 " + c.name;
-  document.getElementById("modalBody").innerHTML = `<div class="clue-item"><b>ANÁLISE FORENSE</b>${c.desc}</div>`;
-  document.getElementById("modalBg").classList.add("open");
-}
-
-document.getElementById("btnNotebook").onclick = () => {
-  timerPaused = true; updateInvestHud();
-  const act = ACTS[state.actIdx];
-  document.getElementById("modalTitle").textContent = "📓 CADERNETA DE PROVAS";
-  const items = act.clues.filter(c => state.found.includes(c.id));
-  document.getElementById("modalBody").innerHTML = items.length
-    ? items.map(c => `<div class="clue-item"><b>${c.name}</b>${c.desc}</div>`).join("")
-    : `<div style="color:var(--muted);font-size:13px;">Nenhuma pista coletada ainda. Arraste o dedo para usar a lanterna.</div>`;
-  document.getElementById("modalBg").classList.add("open");
-};
-
-function closeModal() {
-  document.getElementById("modalBg").classList.remove("open");
-  timerPaused = false;
-  if (document.getElementById("investScreen").classList.contains("active")) updateInvestHud();
-}
-
-document.getElementById("btnGoInterrog").onclick = () => startInterrogation();
-
-// ==================== INTERROGATÓRIO ANTI-DECOREBA ====================
-let curQuestions = [], qIdx = 0, qHits = 0;
-function startInterrogation() {
-  clearInterval(investTimer);
-  const act = ACTS[state.actIdx];
-  curQuestions = [...act.questions].sort(() => Math.random() - 0.5).slice(0, act.askCount);
-  qIdx = 0; qHits = 0;
-  document.getElementById("susName").textContent = act.suspect;
-  showScreen("interrogScreen");
-  renderQuestion();
-}
-
-function renderQuestion() {
-  const q = curQuestions[qIdx];
-  document.getElementById("susProgress").textContent = `PERGUNTA ${qIdx + 1} / ${curQuestions.length} • ACERTOS: ${qHits}`;
-  document.getElementById("statementCard").textContent = `"${q.q}"`;
-  document.getElementById("feedbackBox").style.display = "none";
-  document.getElementById("evidencePicker").style.display = "none";
-  document.getElementById("interrogBtns").style.display = "flex";
-  document.getElementById("btnNextQ").style.display = "none";
-  const bpmEl = document.getElementById("bpmVal");
-  bpmEl.textContent = q.bpm + " BPM";
-  bpmEl.className = "bpm-val" + (q.bpm >= 110 ? " high" : "");
-  drawEcg(q.bpm >= 110);
-}
-
-function drawEcg(high) {
-  const c = document.getElementById("ecgCanvas"), ctx = c.getContext("2d");
-  ctx.clearRect(0, 0, c.width, c.height);
-  ctx.strokeStyle = high ? "#ff2a55" : "#00e676";
-  ctx.lineWidth = 2; ctx.beginPath();
-  ctx.moveTo(0, 13); ctx.lineTo(30, 13); ctx.lineTo(38, 3); ctx.lineTo(46, 23); ctx.lineTo(54, 13);
-  ctx.lineTo(75, 13); ctx.lineTo(83, 4); ctx.lineTo(91, 22); ctx.lineTo(99, 13); ctx.lineTo(110, 13);
-  ctx.stroke();
-}
-
-function openEvidencePicker() {
-  const act = ACTS[state.actIdx];
-  const picker = document.getElementById("evidencePicker");
-  const collected = act.clues.filter(c => state.found.includes(c.id));
-  picker.innerHTML = collected.map(c =>
-    `<button class="btn btn-ghost btn-sm" onclick="handleAnswer('lie','${c.id}')">📎 ${c.name}</button>`
-  ).join("");
-  picker.style.display = "flex";
-}
-
-function handleAnswer(choice, proofId = null) {
-  const q = curQuestions[qIdx];
-  const ok = (choice === "doubt" && q.type === "doubt") ||
-             (choice === "lie" && (proofId === q.proof || (q.altProof && proofId === q.altProof)));
-  const fb = document.getElementById("feedbackBox");
-  fb.style.display = "block";
-  document.getElementById("evidencePicker").style.display = "none";
-  document.getElementById("interrogBtns").style.display = "none";
-  document.getElementById("btnNextQ").style.display = "flex";
-
-  if (ok) {
-    qHits++;
-    fb.className = "feedback-box ok";
-    fb.textContent = "✔ CONTRADIÇÃO CONFIRMADA! O suspeito recuou sob pressão.";
-    playBeep(780, 0.14, "triangle", 0.1); vibrate(45);
-  } else {
-    fb.className = "feedback-box err";
-    fb.textContent = "✖ ARGUMENTO FRACO. O suspeito manteve a versão.";
-    playBeep(180, 0.22, "sawtooth", 0.1); vibrate([60, 40, 60]);
-  }
-}
-
-function nextQuestion() {
-  qIdx++;
-  if (qIdx < curQuestions.length) { renderQuestion(); return; }
-  const actId = ACTS[state.actIdx].id;
-  if (actId === 2 && qHits >= 3) state.droneCode = true;
-  if (actId === 3) { startMiniGame(); return; }
-  if (actId === 4) {
-    if (qHits >= 3) showScreen("choiceScreen");
-    else showEnding("sombrio");
-    return;
-  }
-  startAct(state.actIdx + 1);
-}
-
-// ==================== MINI-DESAFIO (ATO 3) ====================
-let miniTimerInt = null, miniBarInt = null, miniTime = 30, miniLocks = 0, barPos = 0, barDir = 1, enteredCode = "";
-function startMiniGame() {
-  miniTime = 30; miniLocks = 0; barPos = 0; barDir = 1; enteredCode = "";
-  document.getElementById("miniPhase1").style.display = "block";
-  document.getElementById("miniPhase2").style.display = "none";
-  document.getElementById("miniPhase3").style.display = "none";
-  document.getElementById("miniStepLabel").textContent = "TRAVA 1 / 3";
-  document.getElementById("btnDroneCode").style.display = state.droneCode ? "flex" : "none";
-  showScreen("miniScreen");
-
-  miniTimerInt = setInterval(() => {
-    miniTime--;
-    document.getElementById("miniTimer").textContent = miniTime + "s";
-    if (miniTime <= 0) { stopTimers(); startAct(3); }
-  }, 1000);
-
-  miniBarInt = setInterval(() => {
-    barPos += barDir * 3.2;
-    if (barPos >= 96) barDir = -1;
-    if (barPos <= 0) barDir = 1;
-    document.getElementById("barCursor").style.left = barPos + "%";
-  }, 24);
-}
-
-function lockBar() {
-  if (barPos >= 36 && barPos <= 64) {
-    miniLocks++; playBeep(860, 0.1, "triangle", 0.1); vibrate(40);
-    if (miniLocks >= 3) {
-      clearInterval(miniBarInt);
-      document.getElementById("miniPhase1").style.display = "none";
-      document.getElementById("miniPhase2").style.display = "block";
-    } else document.getElementById("miniStepLabel").textContent = `TRAVA ${miniLocks + 1} / 3`;
-  } else {
-    playBeep(180, 0.15, "sawtooth", 0.1); vibrate(80);
-  }
-}
-
-function pressKey(k) {
-  enteredCode += k;
-  document.getElementById("codeDisplay").textContent = enteredCode.padEnd(4, "_").split("").join(" ");
-  if (enteredCode.length === 4) {
-    if (enteredCode === "1342") useDroneOverride();
-    else { enteredCode = ""; document.getElementById("codeDisplay").textContent = "_ _ _ _"; playBeep(160, 0.2, "sawtooth", 0.1); }
-  }
-}
-function useDroneOverride() {
-  playBeep(950, 0.15, "triangle", 0.1);
-  document.getElementById("miniPhase2").style.display = "none";
-  document.getElementById("miniPhase3").style.display = "block";
-}
-function finishMiniGame() { stopTimers(); startAct(3); }
-
-// ==================== FINAIS ====================
-function showEnding(key) {
-  stopTimers();
-  state.endings[key] = true;
-  state.actIdx = 0; state.found = [];
-  saveGame();
-  const e = ENDINGS[key];
-  document.getElementById("endingBadge").textContent = e.badge;
-  document.getElementById("endingTitle").textContent = e.title;
-  document.getElementById("endingText").textContent = e.text;
-  showScreen("endingScreen");
-
-  const c = document.getElementById("endingCanvas"), ctx = c.getContext("2d");
-  ctx.clearRect(0, 0, c.width, c.height);
-  if (assets[e.assetKey]) {
-    ctx.drawImage(assets[e.assetKey], 0, 0, c.width, c.height);
-  } else {
-    ctx.fillStyle = "#080d1a"; ctx.fillRect(0, 0, c.width, c.height);
-    ctx.fillStyle = "#00e5ff"; ctx.font = "bold 20px monospace";
-    ctx.fillText(e.title, 24, 180);
-  }
-}
-
-// ==================== GERENCIADOR DE ARTES ====================
-document.getElementById("btnAssets").onclick = () => {
-  document.getElementById("modalTitle").textContent = "🖼️ ARTES PERSONALIZADAS";
-  document.getElementById("modalBody").innerHTML = ASSET_LIST.map(a => `
-    <div class="asset-row">
-      <span>${a.label}</span>
-      <label class="btn btn-ghost btn-sm" style="margin:0;">
-        CARREGAR
-        <input type="file" accept="image/*" onchange="uploadAsset('${a.key}', this)" />
-      </label>
-    </div>
-  `).join("");
-  document.getElementById("modalBg").classList.add("open");
-};
-
-function uploadAsset(key, input) {
-  const file = input.files[0]; if (!file) return;
-  const r = new FileReader();
-  r.onload = () => {
-    try { localStorage.setItem("ps_img_" + key, r.result); } catch (e) {}
-    const img = new Image();
-    img.onload = () => { assets[key] = img; if (key === "capa") applyTitleBg(); };
-    img.src = r.result;
-  };
-  r.readAsDataURL(file);
-}
-
-// ==================== BOTÕES MENU & PWA ====================
-document.getElementById("btnNewGame").onclick = () => { state.actIdx = 0; state.found = []; state.droneCode = false; saveGame(); startPrologue(); };
-document.getElementById("btnContinue").onclick = () => startAct(state.actIdx);
-document.getElementById("btnAudio").onclick = () => {
-  state.audio = !state.audio;
-  document.getElementById("btnAudio").textContent = state.audio ? "🔊 ÁUDIO: ON" : "🔇 ÁUDIO: OFF";
-  saveGame();
-};
-
-let deferredPrompt = null;
-window.addEventListener("beforeinstallprompt", e => {
-  e.preventDefault(); deferredPrompt = e;
-  document.getElementById("btnInstallPwa").style.display = "flex";
-});
-document.getElementById("btnInstallPwa").onclick = async () => {
-  if (!deferredPrompt) return;
-  deferredPrompt.prompt();
-  await deferredPrompt.userChoice;
-  deferredPrompt = null;
-  document.getElementById("btnInstallPwa").style.display = "none";
-};
-
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
-}
-
-loadSave();
-loadDefaultAssets();
-</script>
-</body>
-</html>
+      { q: "Saí 
