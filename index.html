@@ -88,7 +88,7 @@
     #titleScreen {
       justify-content: space-between; padding: 28px 20px 24px;
       background-color: #060a14;
-      background-image: url('./assets/capa.jpg?v=76');
+      background-image: url('./assets/capa.jpg?v=79');
       background-size: cover;
       background-position: center;
       background-repeat: no-repeat;
@@ -275,7 +275,7 @@
   <section id="titleScreen" class="screen active">
     <div class="title-overlay"></div>
     <div class="title-top">
-      <span class="badge">PMM // ARQUIVO CONFIDENCIAL v7.6</span>
+      <span class="badge">PMM // ARQUIVO CONFIDENCIAL v7.9</span>
       <h1 class="game-title">PORTO SOMBRA</h1>
       <div class="game-sub">CAP. DANTE VALENTE • OPERAÇÃO TECH-NOIR</div>
       <div class="endings-bar">
@@ -323,7 +323,7 @@
     <div id="radioToast" class="radio-toast"></div>
     <div class="scene-wrap" id="sceneWrap">
       <canvas id="sceneCanvas"></canvas>
-      <div class="hint-bar">🔦 Arraste para mover a lanterna e explorar esquerda/direita • Toque nas pistas</div>
+      <div class="hint-bar">🔦 Arraste para mover a lanterna • Use ◀ ▶ ou a barra inferior para rolar • Toque nas pistas</div>
     </div>
     <div class="hud-bottom">
       <button id="btnNotebook" class="btn btn-ghost">📓 CADERNETA</button>
@@ -427,7 +427,7 @@
 </div>
 
 <script>
-const VER = "?v=76";
+const VER = "?v=79";
 const PROLOGUE = [
   { tag: "CENA 1 / 4 — A CIDADE", text: "PORTO SOMBRA, 22h47. A chuva nunca lava essa cidade — só esconde os rastros de quem manda nela." },
   { tag: "CENA 2 / 4 — O MOTIVO", text: "Há 48 horas, minha esposa — Dra. Helena Valente, engenheira-chefe da Aegis NeuroTech — recusou entregar ao governo o protocolo que bloqueia invasões neurais." },
@@ -1199,10 +1199,10 @@ function drawScene(t = 0) {
   const act = ACTS[state.actIdx];
   sceneCtx.clearRect(0, 0, w, h);
 
-  // Auto-pan suave quando a lanterna encosta nas bordas esquerda/direita durante arraste
+  // Auto-pan apenas se segurar colado nas extremidades (0.05 / 0.95)
   if (isDraggingScene) {
-    if (lantern.x < 0.18) camX = Math.max(0, camX - 0.012);
-    else if (lantern.x > 0.82) camX = Math.min(1, camX + 0.012);
+    if (lantern.x < 0.05) camX = Math.max(0, camX - 0.008);
+    else if (lantern.x > 0.95) camX = Math.min(1, camX + 0.008);
   }
 
   // Desenha o cenário panorâmico deslocado por offsetX
@@ -1273,16 +1273,30 @@ function drawScene(t = 0) {
 
 function getPointerXY(e) {
   const rect = sceneCanvas.getBoundingClientRect();
-  const clientX = e.touches ? e.touches[0].clientX : (e.changedTouches ? e.changedTouches[0].clientX : e.clientX);
-  const clientY = e.touches ? e.touches[0].clientY : (e.changedTouches ? e.changedTouches[0].clientY : e.clientY);
+  let clientX = rect.left + lantern.x * rect.width;
+  let clientY = rect.top + lantern.y * rect.height;
+  if (e && e.touches && e.touches.length > 0) {
+    clientX = e.touches[0].clientX;
+    clientY = e.touches[0].clientY;
+  } else if (e && e.changedTouches && e.changedTouches.length > 0) {
+    clientX = e.changedTouches[0].clientX;
+    clientY = e.changedTouches[0].clientY;
+  } else if (e && typeof e.clientX === "number") {
+    clientX = e.clientX;
+    clientY = e.clientY;
+  }
   return { px: clientX - rect.left, py: clientY - rect.top, rect };
 }
+
+let lastTouchX = 0, lastTouchY = 0;
 
 function onSceneStart(e) {
   const { px, py, rect } = getPointerXY(e);
   isDraggingScene = true;
   pointerMoved = false;
   dragStartX = px;
+  lastTouchX = px;
+  lastTouchY = py;
   dragStartCam = camX;
   lantern.x = Math.max(0, Math.min(1, px / rect.width));
   lantern.y = Math.max(0, Math.min(1, py / rect.height));
@@ -1293,12 +1307,10 @@ function onSceneMove(e) {
   const { px, py, rect } = getPointerXY(e);
   const dx = px - dragStartX;
   if (Math.abs(dx) > 6) pointerMoved = true;
+  lastTouchX = px;
+  lastTouchY = py;
 
-  // Arrastar o dedo move o cenário panorâmico para esquerda/direita + acompanha com a lanterna
-  const { maxOffset } = getWorldDims();
-  if (maxOffset > 0) {
-    camX = Math.max(0, Math.min(1, dragStartCam - (dx / maxOffset) * 1.15));
-  }
+  // Arrastar move APENAS a lanterna (o mapa não arrasta junto)
   lantern.x = Math.max(0, Math.min(1, px / rect.width));
   lantern.y = Math.max(0, Math.min(1, py / rect.height));
 }
@@ -1306,16 +1318,40 @@ function onSceneMove(e) {
 function onSceneEnd(e) {
   if (!isDraggingScene) return;
   isDraggingScene = false;
-  if (pointerMoved) return; // Só abre pista se foi toque, não arraste
+  if (pointerMoved) return;
 
-  const { px, py } = getPointerXY(e);
-  const { h, worldW, offsetX } = getWorldDims();
+  let px = lastTouchX, py = lastTouchY;
+  if (e && ((e.changedTouches && e.changedTouches.length > 0) || typeof e.clientX === "number")) {
+    const pt = getPointerXY(e);
+    px = pt.px; py = pt.py;
+  }
+  const { w, h, worldW, offsetX } = getWorldDims();
+  const barW = Math.min(180, w * 0.5), barX = (w - barW) / 2, barY = h - 46;
+
+  // Toque direto nas setas ◀ / ▶ para rolar o mapa sem mover a lanterna
+  if (px < 44 && py > h * 0.35 && py < h * 0.65) {
+    camX = Math.max(0, camX - 0.25);
+    playBeep(520, 0.05, "sine", 0.05);
+    return;
+  }
+  if (px > w - 44 && py > h * 0.35 && py < h * 0.65) {
+    camX = Math.min(1, camX + 0.25);
+    playBeep(520, 0.05, "sine", 0.05);
+    return;
+  }
+  // Toque na barra panorâmica inferior para pular direto para a posição
+  if (py >= barY - 16 && py <= barY + 20 && px >= barX - 10 && px <= barX + barW + 10) {
+    camX = Math.max(0, Math.min(1, (px - barX) / barW));
+    playBeep(580, 0.05, "sine", 0.05);
+    return;
+  }
+
   const act = ACTS[state.actIdx];
   for (let c of act.clues) {
     const sx = c.x * worldW - offsetX;
     const sy = c.y * h;
     const dist = Math.hypot(sx - px, sy - py);
-    if (dist < 46) {
+    if (dist < 48) {
       if (!state.found.includes(c.id)) {
         state.found.push(c.id); saveGame();
         playBeep(920, 0.12, "triangle", 0.1); vibrate(40);
@@ -1331,7 +1367,7 @@ sceneCanvas.addEventListener("touchmove", onSceneMove, { passive: true });
 sceneCanvas.addEventListener("touchend", onSceneEnd, { passive: true });
 sceneCanvas.addEventListener("mousedown", onSceneStart);
 sceneCanvas.addEventListener("mousemove", onSceneMove);
-window.addEventListener("mouseup", onSceneEnd);
+window.addEventListener("mouseup", (e) => { if (isDraggingScene) onSceneEnd(e); });
 
 function openClueModal(c) {
   timerPaused = true; updateInvestHud();
