@@ -88,7 +88,7 @@
     #titleScreen {
       justify-content: space-between; padding: 28px 20px 24px;
       background-color: #060a14;
-      background-image: url('./assets/capa.jpg?v=725');
+      background-image: url('./assets/capa.jpg?v=726');
       background-size: cover;
       background-position: center;
       background-repeat: no-repeat;
@@ -301,7 +301,7 @@
     }
     .keypad { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
 
-    /* ENDING SCREEN (EXPANDED v7.25) */
+    /* ENDING SCREEN (EXPANDED v7.26) */
     #endingScreen { background: #04060b; overflow-y: auto; padding: 18px; gap: 12px; }
     .ending-art-wrap {
       position: relative; width: 100%; aspect-ratio: 16/9; border-radius: 10px;
@@ -491,7 +491,7 @@
   <section id="titleScreen" class="screen active">
     <div class="title-overlay"></div>
     <div class="title-top">
-      <span class="badge">PMM // ARQUIVO CONFIDENCIAL v7.25</span>
+      <span class="badge">PMM // ARQUIVO CONFIDENCIAL v7.26</span>
       <h1 class="game-title">PORTO SOMBRA</h1>
       <div class="game-sub">CAP. DANTE VALENTE • OPERAÇÃO TECH-NOIR</div>
       <div class="endings-bar">
@@ -711,7 +711,7 @@
 </div>
 
 <script>
-const VER = "?v=725";
+const VER = "?v=726";
 const PROLOGUE = [
   { tag: "CENA 1 / 4 — A CIDADE", text: "PORTO SOMBRA, 22h47. A chuva nunca lava essa cidade — só esconde os rastros de quem manda nela." },
   { tag: "CENA 2 / 4 — O MOTIVO", text: "Há 48 horas, minha esposa — Dra. Helena Valente, engenheira-chefe da Aegis NeuroTech — recusou entregar ao governo o protocolo que bloqueia invasões neurais." },
@@ -815,8 +815,8 @@ const ACTS = [
     ]
   },
   {
-    id: 6, name: "ATO 6 — CÚPULA DO PORTO (CONFRONTO FINAL)", assetKey: "ato4", time: 185, suspect: "Cel. Ferro & Arthur Vance", susType: "ferro", susColor: "#ff5252", askCount: 4,
-    radioMsg: "📻 DRA. HELENA: 'É agora, Dante! Todas as provas reunidas — feche o cerco na Cúpula!'",
+    id: 6, name: "ATO 6 — CÚPULA DO PORTO (CERCO INICIAL)", assetKey: "ato4", time: 185, suspect: "Cel. Ferro & Arthur Vance", susType: "ferro", susColor: "#ff5252", askCount: 4,
+    radioMsg: "📻 DRA. HELENA: 'Eles tentaram redirecionar o pacote pela rede viária — siga para a Subestação!'",
     clues: [
       { id: "c6_ordem", name: "Ordem Sombra Zero", x: 0.16, y: 0.84, desc: "Assinada pelo Cel. Ferro autorizando cobertura policial ao sequestro." },
       { id: "c6_off", name: "Extrato Offshore", x: 0.58, y: 0.70, desc: "Transferência de US$ 4 milhões para a célula mercenária de Espectro." },
@@ -831,6 +831,79 @@ const ACTS = [
       { q: "Jamais contratamos mercenários ou autorizamos violência...", type: "lie", proof: "c6_off", bpm: 126 },
       { q: "Esse servidor aqui é apenas um banco de testes desligado...", type: "lie", proof: "c6_srv", bpm: 122 },
       { q: "Ninguém lá fora jamais vai acreditar num capitão desertor...", type: "doubt", altProof: "c6_radio", bpm: 108 }
+    ]
+  },
+  {
+    id: 7, name: "ATO 7 — SUBESTAÇÃO CENTRAL (MALHA VIÁRIA)", assetKey: "ato3", time: 170, suspect: "Eng. Renan Prado ('Roteador')", susType: "moura", susColor: "#00e5ff", askCount: 3,
+    radioMsg: "📻 DRA. HELENA: 'Renan configurou o desvio entre as câmeras do porto e os túneis. Extraia o mapa de nós!'",
+    clues: [
+      { id: "c7_no", name: "Mapa de Nós Ópticos", x: 0.22, y: 0.56, desc: "Mostra o túnel de dados que ligou o MV Leviatã ao subsolo." },
+      { id: "c7_log", name: "Log de Telemetria", x: 0.55, y: 0.62, desc: "Confirma que o pacote neural foi fatiado em três rotas." },
+      { id: "c7_token", name: "Token de Rede", x: 0.82, y: 0.58, desc: "Assinado com a matrícula de Renan Prado às 21h44." },
+      { id: "c7_memo", name: "Bloco de Contenção", x: 0.44, y: 0.84, desc: "Indica o arquivo morto onde o Delegado Braga escondeu os mandados." }
+    ],
+    decoys: [
+      { id: "d7_1", name: "Relé Queimado", x: 0.68, y: 0.78, penalty: 12, msg: "Falsa pista! Relé sem registro (-12s)." }
+    ],
+    questions: [
+      { q: "Eu apenas balancei o tráfego urbano, não roteei dados da Aegis...", type: "lie", proof: "c7_no", bpm: 119 },
+      { q: "O pacote nunca foi dividido para fora do cargueiro...", type: "lie", proof: "c7_log", bpm: 123 },
+      { q: "Não tenho como saber onde guardaram os mandados...", type: "doubt", proof: null, bpm: 104 }
+    ]
+  },
+  {
+    id: 8, name: "ATO 8 — ARQUIVO MORTO (CORREGEDORIA PARALELA)", assetKey: "ato1", time: 175, suspect: "Delegado Otávio Braga", susType: "ferro", susColor: "#ffb300", askCount: 3,
+    radioMsg: "📻 CAP. DANTE: 'Cada despacho arquivado antes da chuva tinha a sua rubrica, Braga.'",
+    clues: [
+      { id: "c8_desp", name: "Despacho Engavetado", x: 0.28, y: 0.60, desc: "Arquivou a denúncia da Aegis 36 horas antes do sequestro." },
+      { id: "c8_hd", name: "HD Espelhado", x: 0.62, y: 0.56, desc: "Cruza a assinatura de Braga com o cofre do 84º andar." },
+      { id: "c8_rota", name: "Guia de Cais Sul", x: 0.78, y: 0.76, desc: "Autoriza escolta privada para a transferência clínica de Helena." },
+      { id: "c8_cofre", name: "Pasta Lacrada", x: 0.45, y: 0.85, desc: "Contém a localização exata da Dra. Sofia Lemos." }
+    ],
+    decoys: [
+      { id: "d8_1", name: "Protocolo Antigo", x: 0.18, y: 0.78, penalty: 12, msg: "Falsa pista! Processo prescrito (-12s)." }
+    ],
+    questions: [
+      { q: "Nunca engavetei nenhuma ocorrência ligada à Torre Aegis...", type: "lie", proof: "c8_desp", bpm: 122 },
+      { q: "Não há vínculo entre meu gabinete e o cofre do 84º andar...", type: "lie", proof: "c8_hd", bpm: 127 },
+      { q: "A lei me impede de abrir esse sigilo agora...", type: "doubt", proof: null, bpm: 106 }
+    ]
+  },
+  {
+    id: 9, name: "ATO 9 — CAIS DE EXTRAÇÃO (UNIDADE CLÍNICA)", assetKey: "ato2", time: 180, suspect: "Dra. Sofia Lemos (Diretora Médica)", susType: "nadia", susColor: "#00e676", askCount: 3,
+    radioMsg: "📻 DRA. HELENA: 'Dante, ela está tentando concluir o desacoplamento! Pegue a chave antes da lancha sair!'",
+    clues: [
+      { id: "c9_chave", name: "Chave de Desacoplamento", x: 0.23, y: 0.54, desc: "Interrompe a sincronização forçada sem ferir Helena." },
+      { id: "c9_pront", name: "Prontuário Cifrado", x: 0.54, y: 0.62, desc: "Prova que o protocolo foi testado em custódia privada." },
+      { id: "c9_manif", name: "Manifesto do Leilão", x: 0.79, y: 0.56, desc: "Lista compradores estrangeiros aguardando o sinal final." },
+      { id: "c9_rota", name: "Coordenadas da Torre", x: 0.43, y: 0.84, desc: "Aponta para a retransmissão final da cúpula." }
+    ],
+    decoys: [
+      { id: "d9_1", name: "Maleta Vazia", x: 0.72, y: 0.82, penalty: 12, msg: "Falsa pista! Estojo estéril sem dados (-12s)." }
+    ],
+    questions: [
+      { q: "A sincronização já terminou, não há chave de reversão...", type: "lie", proof: "c9_chave", bpm: 125 },
+      { q: "Este cais nunca recebeu pacientes fora do registro oficial...", type: "lie", proof: "c9_pront", bpm: 118 },
+      { q: "Você não imagina o que o Arquiteto quer com o seu nome...", type: "doubt", proof: null, bpm: 109 }
+    ]
+  },
+  {
+    id: 10, name: "ATO 10 — TORRE DE TRANSMISSÃO (CLÍMAX FINAL)", assetKey: "ato4", time: 190, suspect: "Cel. Ferro & Arthur Vance", susType: "ferro", susColor: "#ff2a55", askCount: 4,
+    radioMsg: "📻 DRA. HELENA: 'Último bloqueio, Dante! Transmita as provas ou queime o núcleo — mas não deixe eles saírem!'",
+    clues: [
+      { id: "c10_ordem", name: "Ordem Sombra Zero", x: 0.15, y: 0.86, desc: "Assinada pelo Cel. Ferro autorizando cobertura policial ao sequestro." },
+      { id: "c10_rede", name: "Cadeia de Nós (Ato 7–9)", x: 0.52, y: 0.66, desc: "Liga Renan Prado, Braga e Sofia Lemos ao núcleo de Vance." },
+      { id: "c10_srv", name: "Núcleo de Upload 99%", x: 0.49, y: 0.44, desc: "Último segundo antes da propagação total pela rede." },
+      { id: "c10_radio", name: "Rádio PMM Aberto", x: 0.89, y: 0.68, desc: "Canal livre para expor toda a conspiração à cidade." }
+    ],
+    decoys: [
+      { id: "d10_1", name: "Canal Fantasma", x: 0.34, y: 0.58, penalty: 12, msg: "Falsa pista! Frequência morta (-12s)." }
+    ],
+    questions: [
+      { q: "A PMM jamais cooperou com esse sequestro...", type: "lie", proof: "c10_ordem", bpm: 124 },
+      { q: "Ninguém na subestação ou na corregedoria responde por nós...", type: "lie", proof: "c10_rede", bpm: 130 },
+      { q: "O núcleo já está selado, você não consegue derrubar isso...", type: "lie", proof: "c10_srv", bpm: 128 },
+      { q: "Ninguém lá fora jamais vai acreditar num capitão desertor...", type: "doubt", altProof: "c10_radio", bpm: 112 }
     ]
   }
 ];
@@ -1015,9 +1088,70 @@ const ACT_TRANSITIONS = {
     toPt:   { x: 0.72, y: 0.28, label: "CÚPULA" },
     distText: "4.1 km",
     assetKey: "ato4",
-    objective: "OBJETIVO: FECHAR O CERCO FINAL",
+    objective: "OBJETIVO: PRESSIONAR FERRO E VANCE",
     pages: [
-      "Com a lente óptica aprimorada e o HD nas mãos, Dante sobe até a Cúpula do Porto para o confronto definitivo."
+      "Com o HD espelhado em mãos, Dante sobe à Cúpula do Porto, mas percebe que o núcleo já redirecionou o sinal para a malha viária.",
+      "O confronto ali é só o aviso: para cortar a rede de vez, é preciso derrubar quem desenhou o desvio."
+    ]
+  },
+  6: {
+    kicker: "INTERLÚDIO 6 • ATO 6 → ATO 7",
+    title: "O DESVIO DE RENAN PRADO",
+    gtaCoords: "23.562° S • 46.649° W // SUBESTAÇÃO CENTRAL",
+    gtaLoc: "SUBESTAÇÃO CENTRAL",
+    fromPt: { x: 0.72, y: 0.28, label: "CÚPULA" },
+    toPt:   { x: 0.26, y: 0.58, label: "SUBESTAÇÃO" },
+    distText: "4.7 km",
+    assetKey: "ato3",
+    objective: "OBJETIVO: EXTRAIR O MAPA DE NÓS ÓPTICOS",
+    pages: [
+      "Os cabos sob a chuva entregam o arquiteto da rede: Eng. Renan Prado transformou os semáforos e repetidores em um túnel para o protocolo.",
+      "Dante avança entre transformadores zumbindo para cortar o roteamento antes que alcance os arquivos oficiais."
+    ]
+  },
+  7: {
+    kicker: "INTERLÚDIO 7 • ATO 7 → ATO 8",
+    title: "FARDAS NO ARQUIVO MORTO",
+    gtaCoords: "23.548° S • 46.630° W // CORREGEDORIA PARALELA",
+    gtaLoc: "ARQUIVO MORTO",
+    fromPt: { x: 0.26, y: 0.58, label: "SUBESTAÇÃO" },
+    toPt:   { x: 0.64, y: 0.30, label: "ARQUIVO MORTO" },
+    distText: "3.3 km",
+    assetKey: "ato1",
+    objective: "OBJETIVO: CONFRONTAR O DELEGADO BRAGA",
+    pages: [
+      "O mapa de nós aponta para dentro da própria casa: o Delegado Otávio Braga engavetou cada alerta que poderia ter impedido o sequestro.",
+      "Sem distintivo, Dante entra no arquivo morto sabendo que a verdade ali custa qualquer resto de carreira."
+    ]
+  },
+  8: {
+    kicker: "INTERLÚDIO 8 • ATO 8 → ATO 9",
+    title: "CUSTÓDIA NO CAIS SUL",
+    gtaCoords: "23.586° S • 46.618° W // CAIS DE EXTRAÇÃO",
+    gtaLoc: "CAIS DE EXTRAÇÃO",
+    fromPt: { x: 0.64, y: 0.30, label: "ARQUIVO MORTO" },
+    toPt:   { x: 0.32, y: 0.78, label: "CAIS SUL" },
+    distText: "5.9 km",
+    assetKey: "ato2",
+    objective: "OBJETIVO: RECUPERAR A CHAVE DE DESACOPLAMENTO",
+    pages: [
+      "A pasta lacrada revela que Helena foi usada como âncora clínica sob comando da Dra. Sofia Lemos.",
+      "No Cais Sul, uma lancha aguarda com os motores acesos para levar o protocolo ao leilão offshore."
+    ]
+  },
+  9: {
+    kicker: "INTERLÚDIO 9 • ATO 9 → ATO 10",
+    title: "A ÚLTIMA FREQUÊNCIA",
+    gtaCoords: "23.535° S • 46.628° W // TORRE DE TRANSMISSÃO",
+    gtaLoc: "TORRE DE TRANSMISSÃO",
+    fromPt: { x: 0.32, y: 0.78, label: "CAIS SUL" },
+    toPt:   { x: 0.76, y: 0.22, label: "TORRE FINAL" },
+    distText: "7.2 km",
+    assetKey: "ato4",
+    objective: "OBJETIVO: ENCERRAR A OPERAÇÃO PORTO SOMBRA",
+    pages: [
+      "Com a chave de desacoplamento e a cadeia completa de provas, Dante sobe à Torre de Transmissão.",
+      "Ferro e Vance estão no último degrau do poder — e a escolha final decidirá o futuro de Porto Sombra."
     ]
   }
 };
@@ -2134,7 +2268,7 @@ function renderNotebookModal() {
         : `<div class="clue-item locked"><b>${c.name}<span class="clue-tag pending">PENDENTE</span></b>Varra a cena com a lanterna para registrar este indício.</div>`;
     }).join("");
   } else if (notebookFilter === "diary") {
-    bodyItems = [1, 2, 3].map(k => {
+    bodyItems = Object.keys(ACT_TRANSITIONS).map(Number).sort((a,b)=>a-b).map(k => {
       const t = ACT_TRANSITIONS[k];
       const unlocked = state.actIdx >= k;
       return `<div class="clue-item ${unlocked ? '' : 'locked'}"><b>${t.kicker} — ${t.title}</b>${unlocked ? t.pages.join("<br><br>") : "Registro bloqueado até a conclusão do ato anterior."}</div>`;
@@ -2458,7 +2592,11 @@ function nextQuestion() {
   if (actId === 2 && qHits >= 3) state.droneCode = true;
   if (actId === 3) { startMiniGame(); return; }
   if (actId === 4) { openActTransition(4); return; }
-  if (actId === 6) {
+  if (actId === 6) { openActTransition(6); return; }
+  if (actId === 7) { openActTransition(7); return; }
+  if (actId === 8) { openActTransition(8); return; }
+  if (actId === 9) { openActTransition(9); return; }
+  if (actId === 10) {
     if (qHits >= 3) showScreen("choiceScreen");
     else showEnding("sombrio");
     return;
@@ -2666,7 +2804,7 @@ document.getElementById("btnInstallPwa").onclick = async () => {
 };
 
 if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=725").then(r => r.update()).catch(() => {}));
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=726").then(r => r.update()).catch(() => {}));
 }
 
 loadSave();
