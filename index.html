@@ -88,7 +88,7 @@
     #titleScreen {
       justify-content: space-between; padding: 28px 20px 24px;
       background-color: #060a14;
-      background-image: url('./assets/capa.jpg?v=715');
+      background-image: url('./assets/capa.jpg?v=716');
       background-size: cover;
       background-position: center;
       background-repeat: no-repeat;
@@ -148,10 +148,10 @@
     .scene-wrap { position: relative; flex: 1; overflow: hidden; touch-action: none; }
     #sceneCanvas { width: 100%; height: 100%; display: block; }
     .hint-bar {
-      position: absolute; bottom: 26px; left: 10px; right: 10px; z-index: 15;
-      text-align: center; font-size: 10.5px; color: rgba(230,241,255,0.85);
-      background: rgba(4,7,14,0.78); padding: 4px 8px; border-radius: 6px;
-      border: 1px solid rgba(0,229,255,0.2); pointer-events: none;
+      position: absolute; top: 8px; left: 50%; transform: translateX(-50%); z-index: 15;
+      text-align: center; font-size: 10px; color: rgba(230,241,255,0.88);
+      background: rgba(4,7,14,0.76); padding: 4px 10px; border-radius: 999px;
+      border: 1px solid rgba(0,229,255,0.22); pointer-events: none; white-space: nowrap;
     }
     .hud-bottom {
       position: relative; z-index: 20; display: flex; gap: 8px; padding: 10px 12px;
@@ -257,6 +257,27 @@
     .trans-story { font-size: 14px; line-height: 1.58; color: #e6f1ff; min-height: 104px; }
     .trans-footer { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 14px; }
 
+    .gta-overlay {
+      position: absolute; inset: 0; z-index: 4; pointer-events: none;
+      opacity: 0; background: radial-gradient(circle, rgba(0,229,255,0.18), rgba(0,0,0,0.92));
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 6px; transition: opacity 0.25s ease;
+    }
+    .gta-overlay.active { opacity: 1; animation: gtaZoom 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .gta-coords { font-size: 11px; letter-spacing: 2.5px; color: var(--cyan); font-weight: 800; }
+    .gta-loc { font-size: 24px; font-weight: 900; letter-spacing: 3px; color: #fff; text-shadow: 0 0 24px rgba(0,229,255,0.85); text-align: center; padding: 0 16px; }
+    .gta-bar { width: 170px; height: 3px; background: rgba(255,255,255,0.18); overflow: hidden; border-radius: 2px; }
+    .gta-bar::after { content: ""; display: block; width: 45%; height: 100%; background: var(--amber); animation: gtaSweep 1.15s linear forwards; }
+    @keyframes gtaZoom {
+      0% { transform: scale(1.22); filter: blur(4px); }
+      55% { transform: scale(0.96); filter: blur(0px); }
+      100% { transform: scale(1); filter: blur(0px); }
+    }
+    @keyframes gtaSweep {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(320%); }
+    }
+
     /* MINIGAME (ACT 3) */
     #miniScreen { padding: 20px; justify-content: space-between; background: radial-gradient(circle at top, #1b060e, #05070c); }
     .bar-track {
@@ -334,7 +355,7 @@
   <section id="titleScreen" class="screen active">
     <div class="title-overlay"></div>
     <div class="title-top">
-      <span class="badge">PMM // ARQUIVO CONFIDENCIAL v7.15</span>
+      <span class="badge">PMM // ARQUIVO CONFIDENCIAL v7.16</span>
       <h1 class="game-title">PORTO SOMBRA</h1>
       <div class="game-sub">CAP. DANTE VALENTE • OPERAÇÃO TECH-NOIR</div>
       <div class="endings-bar">
@@ -390,9 +411,14 @@
     </div>
   </section>
 
-  <!-- 3B. TRANSIÇÃO NARRATIVA ENTRE ATOS -->
+  <!-- 3B. TRANSIÇÃO NARRATIVA ENTRE ATOS (ESTILO GTA V) -->
   <section id="transitionScreen" class="screen">
     <canvas id="transitionCanvas"></canvas>
+    <div id="gtaOverlay" class="gta-overlay">
+      <div id="gtaCoords" class="gta-coords">LAT 23.5505° S • LON 46.6333° W</div>
+      <div id="gtaLoc" class="gta-loc">DOCA 09</div>
+      <div class="gta-bar"></div>
+    </div>
     <div class="trans-box">
       <div id="transKicker" class="trans-kicker">DESDOBRAMENTO DA OPERAÇÃO</div>
       <h2 id="transTitle" class="trans-title">RUMO AO PRÓXIMO ATO</h2>
@@ -515,7 +541,7 @@
 </div>
 
 <script>
-const VER = "?v=715";
+const VER = "?v=716";
 const PROLOGUE = [
   { tag: "CENA 1 / 4 — A CIDADE", text: "PORTO SOMBRA, 22h47. A chuva nunca lava essa cidade — só esconde os rastros de quem manda nela." },
   { tag: "CENA 2 / 4 — O MOTIVO", text: "Há 48 horas, minha esposa — Dra. Helena Valente, engenheira-chefe da Aegis NeuroTech — recusou entregar ao governo o protocolo que bloqueia invasões neurais." },
@@ -700,6 +726,8 @@ const ACT_TRANSITIONS = {
   1: {
     kicker: "ATO 1 CONCLUÍDO → ATO 2",
     title: "O RASTRO LEVA AO CAIS",
+    gtaCoords: "ZOOM SATÉLITE // SETOR PORTUÁRIO • DOCA 09",
+    gtaLoc: "DOCA 09 — GALPÃO",
     assetKey: "ato2",
     objective: "OBJETIVO: RASTREAR O MV LEVIATÃ NA DOCA 09",
     story: "O Capitão Dante cruzou as contradições de Clara e encaixou as peças: o crachá temporário e o log das câmeras apontam direto para o porto. Ele entendeu que Helena não ficou na Torre Aegis — foi retirada às pressas para a Doca 09. Com o visor ligado sob chuva forte, Dante desce até os contêineres para confirmar a rota."
@@ -707,6 +735,8 @@ const ACT_TRANSITIONS = {
   2: {
     kicker: "ATO 2 CONCLUÍDO → ATO 3",
     title: "EMBARQUE NO CARGUEIRO",
+    gtaCoords: "ZOOM SATÉLITE // BAÍA NORTE • ALTO-MAR",
+    gtaLoc: "MV LEVIATÃ",
     assetKey: "ato3",
     objective: "OBJETIVO: INVADIR A PONTE DO MV LEVIATÃ",
     story: "Sob a pressão do interrogatório, o mapa náutico e o recibo de combustível fecharam o cerco: a lancha partiu do Cais 09 rumo ao cargueiro MV Leviatã em alto-mar. Dante compreendeu que o protocolo neural está sendo transmitido de lá. Ele salta para o convés sabendo que cada minuto custa a vida de Helena."
@@ -714,6 +744,8 @@ const ACT_TRANSITIONS = {
   3: {
     kicker: "ATO 3 CONCLUÍDO → ATO 4",
     title: "O VERDADEIRO ARQUITETO",
+    gtaCoords: "ZOOM SATÉLITE // SUBSOLO -40m",
+    gtaLoc: "BUNKER DO ARQUITETO",
     assetKey: "ato4",
     objective: "OBJETIVO: DESMASCARAR O BUNKER",
     story: "Após conter a sobrecarga neural a bordo, o contrato mercenário revelou a verdade amarga: Espectro era só a linha de frente. O Capitão entendeu que Helena foi transferida para o bunker subterrâneo onde o comando da operação tenta concluir o upload. Agora é tudo ou nada."
@@ -757,9 +789,14 @@ function openActTransition(nextIdx) {
   document.getElementById("transKicker").textContent = info.kicker;
   document.getElementById("transTitle").textContent = info.title;
   document.getElementById("transObjective").textContent = info.objective;
+  document.getElementById("gtaCoords").textContent = info.gtaCoords || "ZOOM SATÉLITE";
+  document.getElementById("gtaLoc").textContent = info.gtaLoc || info.title;
   const storyEl = document.getElementById("transStory");
   storyEl.textContent = "";
   showScreen("transitionScreen");
+  const gta = document.getElementById("gtaOverlay");
+  if (gta) { gta.classList.remove("active"); void gta.offsetWidth; gta.classList.add("active"); }
+  playBeep(310, 0.14, "sawtooth", 0.05);
   drawTransitionArt(info.assetKey, 0);
 
   let i = 0;
@@ -1342,7 +1379,7 @@ function drawReticle(ctx, x, y, label, found, t) {
   // Etiqueta com fundo escuro legível (acima da faixa de dica/barra)
   ctx.font = "bold 10px monospace";
   const tw = ctx.measureText(label).width + 12;
-  const maxLabelY = (ctx.canvas ? ctx.canvas.height : 520) - 74;
+  const maxLabelY = (ctx.canvas ? ctx.canvas.height : 520) - 34;
   const labelTop = Math.min(maxLabelY, y + r + 5);
   ctx.fillStyle = "rgba(4, 8, 16, 0.88)";
   ctx.fillRect(x - tw / 2, labelTop, tw, 16);
@@ -1922,7 +1959,7 @@ document.getElementById("btnInstallPwa").onclick = async () => {
 };
 
 if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=715").then(r => r.update()).catch(() => {}));
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=716").then(r => r.update()).catch(() => {}));
 }
 
 loadSave();
