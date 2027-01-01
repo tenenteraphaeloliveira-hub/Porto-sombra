@@ -88,7 +88,7 @@
     #titleScreen {
       justify-content: space-between; padding: 28px 20px 24px;
       background-color: #060a14;
-      background-image: url('./assets/capa.jpg?v=719');
+      background-image: url('./assets/capa.jpg?v=720');
       background-size: cover;
       background-position: center;
       background-repeat: no-repeat;
@@ -287,7 +287,7 @@
     }
     .keypad { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
 
-    /* ENDING SCREEN (EXPANDED v7.19) */
+    /* ENDING SCREEN (EXPANDED v7.20) */
     #endingScreen { background: #04060b; overflow-y: auto; padding: 18px; gap: 12px; }
     .ending-art-wrap {
       position: relative; width: 100%; aspect-ratio: 16/9; border-radius: 10px;
@@ -320,6 +320,72 @@
     }
     .dossier-stat b { display: block; font-size: 16px; color: var(--cyan); }
     .dossier-stat span { font-size: 10px; color: var(--muted); letter-spacing: 1px; }
+
+
+    .pan-mode-pill {
+      position: absolute; top: 8px; right: 10px; z-index: 16;
+      background: rgba(5, 10, 20, 0.86); color: var(--cyan);
+      border: 1px solid var(--border); border-radius: 999px;
+      padding: 4px 10px; font-size: 10px; font-weight: 800; letter-spacing: 0.8px;
+      cursor: pointer; backdrop-filter: blur(4px);
+    }
+    .pan-mode-pill.map-active {
+      color: #05070c; background: var(--amber); border-color: #ffe082;
+    }
+    .notebook-book {
+      position: relative;
+      background:
+        repeating-linear-gradient(
+          180deg,
+          rgba(0, 229, 255, 0.04) 0px,
+          rgba(0, 229, 255, 0.04) 1px,
+          transparent 1px,
+          transparent 26px
+        ),
+        linear-gradient(90deg, #0b1322 0px, #121d33 22px, #0d1626 24px, #09101d 100%);
+      border: 1px solid rgba(0, 229, 255, 0.35);
+      border-radius: 4px 10px 10px 4px;
+      padding: 14px 14px 14px 36px;
+      box-shadow: inset 6px 0 14px rgba(0,0,0,0.65), 0 10px 24px rgba(0,0,0,0.5);
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .notebook-book::before {
+      content: "";
+      position: absolute; left: 7px; top: 10px; bottom: 10px; width: 10px;
+      background: repeating-linear-gradient(
+        180deg,
+        #94a3b8 0px, #94a3b8 7px,
+        transparent 7px, transparent 18px
+      );
+      border-radius: 4px;
+      opacity: 0.75;
+    }
+    .notebook-header {
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px dashed rgba(0, 229, 255, 0.28); padding-bottom: 8px;
+      font-size: 11px; color: var(--amber); letter-spacing: 1px; font-weight: 800;
+    }
+    .notebook-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .notebook-tab {
+      background: rgba(255,255,255,0.04); color: var(--muted);
+      border: 1px solid rgba(255,255,255,0.14); border-radius: 5px;
+      padding: 5px 8px; font-size: 10px; font-weight: 700; cursor: pointer;
+    }
+    .notebook-tab.active {
+      color: #05070c; background: var(--cyan); border-color: var(--cyan);
+    }
+    .clue-item.locked {
+      opacity: 0.55; border-style: dashed; border-color: rgba(255,255,255,0.16);
+    }
+    .clue-item.locked b { color: var(--muted); }
+    .clue-tag {
+      display: inline-block; font-size: 9px; padding: 2px 6px; border-radius: 4px;
+      margin-left: 6px; vertical-align: middle; letter-spacing: 0.6px;
+      background: rgba(0, 230, 118, 0.16); color: var(--green); border: 1px solid rgba(0,230,118,0.4);
+    }
+    .clue-tag.pending {
+      background: rgba(255, 179, 0, 0.12); color: var(--amber); border-color: rgba(255,179,0,0.35);
+    }
 
     /* MODALS */
     .modal-bg {
@@ -370,7 +436,7 @@
   <section id="titleScreen" class="screen active">
     <div class="title-overlay"></div>
     <div class="title-top">
-      <span class="badge">PMM // ARQUIVO CONFIDENCIAL v7.19</span>
+      <span class="badge">PMM // ARQUIVO CONFIDENCIAL v7.20</span>
       <h1 class="game-title">PORTO SOMBRA</h1>
       <div class="game-sub">CAP. DANTE VALENTE • OPERAÇÃO TECH-NOIR</div>
       <div class="endings-bar">
@@ -418,7 +484,8 @@
     <div id="radioToast" class="radio-toast"></div>
     <div class="scene-wrap" id="sceneWrap">
       <canvas id="sceneCanvas"></canvas>
-      <div class="hint-bar">🔦 Arraste para mover a lanterna • Use ◀ ▶ ou a barra inferior para rolar • Toque nas pistas</div>
+      <div class="hint-bar">Arraste p/ lanterna (1 dedo) • 2 dedos ou MAPA p/ rolar</div>
+      <button id="btnPanMode" class="pan-mode-pill" type="button">🔦 LANTERNA</button>
     </div>
     <div class="hud-bottom">
       <button id="btnNotebook" class="btn btn-ghost">📓 CADERNETA</button>
@@ -579,7 +646,7 @@
 </div>
 
 <script>
-const VER = "?v=719";
+const VER = "?v=720";
 const PROLOGUE = [
   { tag: "CENA 1 / 4 — A CIDADE", text: "PORTO SOMBRA, 22h47. A chuva nunca lava essa cidade — só esconde os rastros de quem manda nela." },
   { tag: "CENA 2 / 4 — O MOTIVO", text: "Há 48 horas, minha esposa — Dra. Helena Valente, engenheira-chefe da Aegis NeuroTech — recusou entregar ao governo o protocolo que bloqueia invasões neurais." },
@@ -1667,20 +1734,33 @@ function getPointerXY(e) {
 
 let lastTouchX = 0, lastTouchY = 0;
 
-let sceneSwipeMode = false, dragStartY = 0;
+let panMapMode = false, dragStartY = 0, multiTouchPan = false;
+
+const btnPanMode = document.getElementById("btnPanMode");
+if (btnPanMode) {
+  btnPanMode.onclick = (ev) => {
+    ev.stopPropagation();
+    panMapMode = !panMapMode;
+    btnPanMode.textContent = panMapMode ? "🗺️ MAPA (ARRASTE)" : "🔦 LANTERNA";
+    btnPanMode.classList.toggle("map-active", panMapMode);
+    playBeep(panMapMode ? 720 : 540, 0.06, "triangle", 0.06);
+  };
+}
 
 function onSceneStart(e) {
   const { px, py, rect } = getPointerXY(e);
   isDraggingScene = true;
   pointerMoved = false;
-  sceneSwipeMode = false;
+  multiTouchPan = !!(e && e.touches && e.touches.length >= 2);
   dragStartX = px;
   dragStartY = py;
   lastTouchX = px;
   lastTouchY = py;
   dragStartCam = camX;
-  lantern.x = Math.max(0, Math.min(1, px / rect.width));
-  lantern.y = Math.max(0, Math.min(1, py / rect.height));
+  if (!panMapMode && !multiTouchPan) {
+    lantern.x = Math.max(0, Math.min(1, px / rect.width));
+    lantern.y = Math.max(0, Math.min(1, py / rect.height));
+  }
 }
 
 function onSceneMove(e) {
@@ -1692,23 +1772,26 @@ function onSceneMove(e) {
   lastTouchX = px;
   lastTouchY = py;
 
-  // Move APENAS a lanterna; clique/toque curto nunca arrasta o mapa
-  lantern.x = Math.max(0, Math.min(1, px / rect.width));
-  lantern.y = Math.max(0, Math.min(1, py / rect.height));
-  if (sceneSwipeMode && Math.abs(dx) > 12) {
+  const isTwoFinger = !!(e && e.touches && e.touches.length >= 2);
+  if (isTwoFinger) multiTouchPan = true;
+
+  if (panMapMode || multiTouchPan) {
     const { maxOffset } = getWorldDims();
-    if (maxOffset > 0) {
-      camX = Math.max(0, Math.min(1, dragStartCam - (dx / maxOffset) * 1.15));
+    if (maxOffset > 0 && Math.abs(dx) > 4) {
+      camX = Math.max(0, Math.min(1, dragStartCam - (dx / maxOffset) * 1.45));
     }
+  } else {
+    lantern.x = Math.max(0, Math.min(1, px / rect.width));
+    lantern.y = Math.max(0, Math.min(1, py / rect.height));
   }
 }
 
 function onSceneEnd(e) {
   if (!isDraggingScene) return;
-  const wasSwipe = sceneSwipeMode;
+  const hadMultiTouch = multiTouchPan;
   const totalDx = lastTouchX - dragStartX;
   isDraggingScene = false;
-  sceneSwipeMode = false;
+  multiTouchPan = false;
 
   let px = lastTouchX, py = lastTouchY;
   if (e && ((e.changedTouches && e.changedTouches.length > 0) || typeof e.clientX === "number")) {
@@ -1735,8 +1818,8 @@ function onSceneEnd(e) {
     return;
   }
 
-  // Se foi arraste para mover lanterna ou clique fora de pista, NUNCA desloca camX
-  if (pointerMoved || wasSwipe || Math.abs(totalDx) > 8) return;
+  // Arraste ou clique fora de pista nunca desloca o mapa por acidente
+  if (pointerMoved || hadMultiTouch || Math.abs(totalDx) > 8) return;
 
   const act = ACTS[state.actIdx];
   for (let c of act.clues) {
@@ -1769,14 +1852,47 @@ function openClueModal(c) {
   document.getElementById("modalBg").classList.add("open");
 }
 
+let notebookFilter = "act";
+function renderNotebookModal() {
+  const act = ACTS[state.actIdx];
+  document.getElementById("modalTitle").textContent = "📓 CADERNETA DE CAMPO";
+  const tabsHtml = `
+    <div class="notebook-tabs">
+      <button class="notebook-tab ${notebookFilter === 'act' ? 'active' : ''}" onclick="notebookFilter='act';renderNotebookModal();">ATO ATUAL (${state.found.length}/${act.clues.length})</button>
+      <button class="notebook-tab ${notebookFilter === 'all' ? 'active' : ''}" onclick="notebookFilter='all';renderNotebookModal();">TODAS AS FICHAS</button>
+    </div>
+  `;
+  let bodyItems = "";
+  if (notebookFilter === "act") {
+    bodyItems = act.clues.map(c => {
+      const ok = state.found.includes(c.id);
+      return ok
+        ? `<div class="clue-item"><b>${c.name}<span class="clue-tag">COLETADA</span></b>${c.desc}</div>`
+        : `<div class="clue-item locked"><b>${c.name}<span class="clue-tag pending">PENDENTE</span></b>Varra a cena com a lanterna para registrar este indício.</div>`;
+    }).join("");
+  } else {
+    bodyItems = ACTS.map(a => {
+      const list = a.clues.map(c => {
+        const ok = (a.id === act.id && state.found.includes(c.id));
+        return `<div class="clue-item ${ok ? '' : 'locked'}"><b>[${a.id}º ATO] ${c.name}<span class="clue-tag ${ok ? '' : 'pending'}">${ok ? 'NO DOSSIÊ' : 'ARQUIVO'}</span></b>${ok ? c.desc : 'Aguardando confirmação forense neste ato.'}</div>`;
+      }).join("");
+      return list;
+    }).join("");
+  }
+  document.getElementById("modalBody").innerHTML = `
+    <div class="notebook-book">
+      <div class="notebook-header">
+        <span>CASO #70-PS // PORTO SOMBRA</span>
+        <span>CAP. DANTE</span>
+      </div>
+      ${tabsHtml}
+      ${bodyItems}
+    </div>
+  `;
+}
 document.getElementById("btnNotebook").onclick = () => {
   timerPaused = true; updateInvestHud();
-  const act = ACTS[state.actIdx];
-  document.getElementById("modalTitle").textContent = "📓 CADERNETA DE PROVAS";
-  const items = act.clues.filter(c => state.found.includes(c.id));
-  document.getElementById("modalBody").innerHTML = items.length
-    ? items.map(c => `<div class="clue-item"><b>${c.name}</b>${c.desc}</div>`).join("")
-    : `<div style="color:var(--muted);font-size:13px;">Nenhuma pista coletada ainda. Arraste o dedo para iluminar os objetos da cena.</div>`;
+  renderNotebookModal();
   document.getElementById("modalBg").classList.add("open");
 };
 
@@ -2253,7 +2369,7 @@ document.getElementById("btnInstallPwa").onclick = async () => {
 };
 
 if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=719").then(r => r.update()).catch(() => {}));
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=720").then(r => r.update()).catch(() => {}));
 }
 
 loadSave();
