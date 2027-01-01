@@ -88,7 +88,7 @@
     #titleScreen {
       justify-content: space-between; padding: 28px 20px 24px;
       background-color: #060a14;
-      background-image: url('./assets/capa.jpg?v=75');
+      background-image: url('./assets/capa.jpg?v=76');
       background-size: cover;
       background-position: center;
       background-repeat: no-repeat;
@@ -275,7 +275,7 @@
   <section id="titleScreen" class="screen active">
     <div class="title-overlay"></div>
     <div class="title-top">
-      <span class="badge">PMM // ARQUIVO CONFIDENCIAL v7.5</span>
+      <span class="badge">PMM // ARQUIVO CONFIDENCIAL v7.6</span>
       <h1 class="game-title">PORTO SOMBRA</h1>
       <div class="game-sub">CAP. DANTE VALENTE • OPERAÇÃO TECH-NOIR</div>
       <div class="endings-bar">
@@ -427,7 +427,7 @@
 </div>
 
 <script>
-const VER = "?v=75";
+const VER = "?v=76";
 const PROLOGUE = [
   { tag: "CENA 1 / 4 — A CIDADE", text: "PORTO SOMBRA, 22h47. A chuva nunca lava essa cidade — só esconde os rastros de quem manda nela." },
   { tag: "CENA 2 / 4 — O MOTIVO", text: "Há 48 horas, minha esposa — Dra. Helena Valente, engenheira-chefe da Aegis NeuroTech — recusou entregar ao governo o protocolo que bloqueia invasões neurais." },
@@ -595,6 +595,8 @@ function vibrate(ms = 30) { if (navigator.vibrate) navigator.vibrate(ms); }
 // ==================== MOTOR DE ANIMAÇÃO GLOBAL (60FPS) ====================
 const fxCanvas = document.getElementById("fxCanvas");
 const fxCtx = fxCanvas.getContext("2d");
+const sceneCanvas = document.getElementById("sceneCanvas");
+const sceneCtx = sceneCanvas.getContext("2d");
 let drops = Array.from({ length: 65 }, () => ({ x: Math.random(), y: Math.random(), s: 0.010 + Math.random() * 0.020, len: 10 + Math.random() * 12 }));
 function resizeFx() { fxCanvas.width = fxCanvas.offsetWidth; fxCanvas.height = fxCanvas.offsetHeight; }
 window.addEventListener("resize", () => { resizeFx(); resizeScene(); });
@@ -787,11 +789,10 @@ document.getElementById("btnSkipPrologue").onclick = () => { clearInterval(proTi
 
 // ==================== INVESTIGAÇÃO — CENÁRIOS TECH-NOIR DETALHADOS ====================
 let investTimer = null, timeLeft = 150, timerPaused = false;
-let lantern = { x: 0.5, y: 0.5 }; camX = 0.5; // screen normalized (0..1)
+let lantern = { x: 0.5, y: 0.5 }; // screen normalized (0..1)
 let camX = 0.5; // panoramic camera horizontal position (0..1)
 let isDraggingScene = false, dragStartX = 0, dragStartCam = 0.5, pointerMoved = false;
-const sceneCanvas = document.getElementById("sceneCanvas");
-const sceneCtx = sceneCanvas.getContext("2d");
+
 
 function stopTimers() { clearInterval(investTimer); clearInterval(miniTimerInt); clearInterval(miniBarInt); }
 
