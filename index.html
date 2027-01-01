@@ -88,7 +88,7 @@
     #titleScreen {
       justify-content: space-between; padding: 28px 20px 24px;
       background-color: #060a14;
-      background-image: url('./assets/capa.jpg?v=714');
+      background-image: url('./assets/capa.jpg?v=715');
       background-size: cover;
       background-position: center;
       background-repeat: no-repeat;
@@ -148,9 +148,9 @@
     .scene-wrap { position: relative; flex: 1; overflow: hidden; touch-action: none; }
     #sceneCanvas { width: 100%; height: 100%; display: block; }
     .hint-bar {
-      position: absolute; bottom: 8px; left: 10px; right: 10px; z-index: 15;
-      text-align: center; font-size: 11px; color: rgba(230,241,255,0.85);
-      background: rgba(4,7,14,0.80); padding: 6px 10px; border-radius: 6px;
+      position: absolute; bottom: 26px; left: 10px; right: 10px; z-index: 15;
+      text-align: center; font-size: 10.5px; color: rgba(230,241,255,0.85);
+      background: rgba(4,7,14,0.78); padding: 4px 8px; border-radius: 6px;
       border: 1px solid rgba(0,229,255,0.2); pointer-events: none;
     }
     .hud-bottom {
@@ -244,6 +244,19 @@
     .accusation-flash.show { display: flex; animation: slam 0.45s ease-out; }
     @keyframes slam { 0% { transform: scale(1.45); opacity: 0; } 60% { transform: scale(0.96); opacity: 1; } 100% { transform: scale(1); opacity: 0.92; } }
 
+    /* ACT TRANSITION SCREEN */
+    #transitionScreen { justify-content: flex-end; padding: 20px; background: #03050a; }
+    #transitionCanvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; }
+    .trans-box {
+      position: relative; z-index: 6; background: rgba(7, 11, 22, 0.93);
+      border: 1px solid var(--amber); border-radius: 10px; padding: 18px;
+      backdrop-filter: blur(10px); box-shadow: 0 12px 34px rgba(0,0,0,0.85);
+    }
+    .trans-kicker { font-size: 11px; color: var(--amber); letter-spacing: 2px; font-weight: 800; margin-bottom: 6px; }
+    .trans-title { font-size: 20px; font-weight: 900; color: #fff; margin: 0 0 8px; letter-spacing: 1px; }
+    .trans-story { font-size: 14px; line-height: 1.58; color: #e6f1ff; min-height: 104px; }
+    .trans-footer { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 14px; }
+
     /* MINIGAME (ACT 3) */
     #miniScreen { padding: 20px; justify-content: space-between; background: radial-gradient(circle at top, #1b060e, #05070c); }
     .bar-track {
@@ -321,7 +334,7 @@
   <section id="titleScreen" class="screen active">
     <div class="title-overlay"></div>
     <div class="title-top">
-      <span class="badge">PMM // ARQUIVO CONFIDENCIAL v7.14</span>
+      <span class="badge">PMM // ARQUIVO CONFIDENCIAL v7.15</span>
       <h1 class="game-title">PORTO SOMBRA</h1>
       <div class="game-sub">CAP. DANTE VALENTE • OPERAÇÃO TECH-NOIR</div>
       <div class="endings-bar">
@@ -374,6 +387,20 @@
     <div class="hud-bottom">
       <button id="btnNotebook" class="btn btn-ghost">📓 CADERNETA</button>
       <button id="btnGoInterrog" class="btn btn-amber" disabled>⚖️ INTERROGAR</button>
+    </div>
+  </section>
+
+  <!-- 3B. TRANSIÇÃO NARRATIVA ENTRE ATOS -->
+  <section id="transitionScreen" class="screen">
+    <canvas id="transitionCanvas"></canvas>
+    <div class="trans-box">
+      <div id="transKicker" class="trans-kicker">DESDOBRAMENTO DA OPERAÇÃO</div>
+      <h2 id="transTitle" class="trans-title">RUMO AO PRÓXIMO ATO</h2>
+      <div id="transStory" class="trans-story"></div>
+      <div class="trans-footer">
+        <span id="transObjective" style="font-size:11px;color:var(--cyan);">OBJETIVO: INVESTIGAR</span>
+        <button id="btnEnterAct" class="btn btn-primary btn-sm">ENTRAR NO ATO ▶</button>
+      </div>
     </div>
   </section>
 
@@ -488,7 +515,7 @@
 </div>
 
 <script>
-const VER = "?v=714";
+const VER = "?v=715";
 const PROLOGUE = [
   { tag: "CENA 1 / 4 — A CIDADE", text: "PORTO SOMBRA, 22h47. A chuva nunca lava essa cidade — só esconde os rastros de quem manda nela." },
   { tag: "CENA 2 / 4 — O MOTIVO", text: "Há 48 horas, minha esposa — Dra. Helena Valente, engenheira-chefe da Aegis NeuroTech — recusou entregar ao governo o protocolo que bloqueia invasões neurais." },
@@ -668,6 +695,85 @@ function activeScreenId() {
   return el ? el.id : "titleScreen";
 }
 
+
+const ACT_TRANSITIONS = {
+  1: {
+    kicker: "ATO 1 CONCLUÍDO → ATO 2",
+    title: "O RASTRO LEVA AO CAIS",
+    assetKey: "ato2",
+    objective: "OBJETIVO: RASTREAR O MV LEVIATÃ NA DOCA 09",
+    story: "O Capitão Dante cruzou as contradições de Clara e encaixou as peças: o crachá temporário e o log das câmeras apontam direto para o porto. Ele entendeu que Helena não ficou na Torre Aegis — foi retirada às pressas para a Doca 09. Com o visor ligado sob chuva forte, Dante desce até os contêineres para confirmar a rota."
+  },
+  2: {
+    kicker: "ATO 2 CONCLUÍDO → ATO 3",
+    title: "EMBARQUE NO CARGUEIRO",
+    assetKey: "ato3",
+    objective: "OBJETIVO: INVADIR A PONTE DO MV LEVIATÃ",
+    story: "Sob a pressão do interrogatório, o mapa náutico e o recibo de combustível fecharam o cerco: a lancha partiu do Cais 09 rumo ao cargueiro MV Leviatã em alto-mar. Dante compreendeu que o protocolo neural está sendo transmitido de lá. Ele salta para o convés sabendo que cada minuto custa a vida de Helena."
+  },
+  3: {
+    kicker: "ATO 3 CONCLUÍDO → ATO 4",
+    title: "O VERDADEIRO ARQUITETO",
+    assetKey: "ato4",
+    objective: "OBJETIVO: DESMASCARAR O BUNKER",
+    story: "Após conter a sobrecarga neural a bordo, o contrato mercenário revelou a verdade amarga: Espectro era só a linha de frente. O Capitão entendeu que Helena foi transferida para o bunker subterrâneo onde o comando da operação tenta concluir o upload. Agora é tudo ou nada."
+  }
+};
+
+let pendingActIdx = 0, transTypeTimer = null;
+function drawTransitionArt(assetKey, t = 0) {
+  const c = document.getElementById("transitionCanvas");
+  if (!c) return;
+  if (c.width !== c.offsetWidth || c.height !== c.offsetHeight) {
+    c.width = c.offsetWidth; c.height = c.offsetHeight;
+  }
+  const ctx = c.getContext("2d"), w = c.width, h = c.height;
+  ctx.fillStyle = "#04070e"; ctx.fillRect(0, 0, w, h);
+  const img = assets[assetKey];
+  if (img) {
+    const scale = Math.max(w / img.width, h / img.height);
+    const iw = img.width * scale, ih = img.height * scale;
+    ctx.drawImage(img, (w - iw) / 2, (h - ih) / 2, iw, ih);
+  }
+  const grad = ctx.createLinearGradient(0, 0, 0, h);
+  grad.addColorStop(0, "rgba(4,7,14,0.35)");
+  grad.addColorStop(0.55, "rgba(4,7,14,0.72)");
+  grad.addColorStop(1, "rgba(3,5,10,0.96)");
+  ctx.fillStyle = grad; ctx.fillRect(0, 0, w, h);
+
+  // Linha de varredura tática
+  const sy = (t * 3) % h;
+  ctx.fillStyle = "rgba(0,229,255,0.08)";
+  ctx.fillRect(0, sy, w, 18);
+}
+
+function openActTransition(nextIdx) {
+  stopTimers();
+  clearInterval(transTypeTimer);
+  pendingActIdx = nextIdx;
+  const info = ACT_TRANSITIONS[nextIdx];
+  if (!info) { startAct(nextIdx); return; }
+
+  document.getElementById("transKicker").textContent = info.kicker;
+  document.getElementById("transTitle").textContent = info.title;
+  document.getElementById("transObjective").textContent = info.objective;
+  const storyEl = document.getElementById("transStory");
+  storyEl.textContent = "";
+  showScreen("transitionScreen");
+  drawTransitionArt(info.assetKey, 0);
+
+  let i = 0;
+  transTypeTimer = setInterval(() => {
+    storyEl.textContent += info.story[i++];
+    if (i >= info.story.length) clearInterval(transTypeTimer);
+  }, 18);
+}
+
+document.getElementById("btnEnterAct").onclick = () => {
+  clearInterval(transTypeTimer);
+  startAct(pendingActIdx);
+};
+
 function mainLoop() {
   animFrame++;
   const scr = activeScreenId();
@@ -687,6 +793,7 @@ function mainLoop() {
   }
 
   if (scr === "prologueScreen") drawPrologueArt(proIdx, animFrame);
+  if (scr === "transitionScreen" && ACT_TRANSITIONS[pendingActIdx]) drawTransitionArt(ACT_TRANSITIONS[pendingActIdx].assetKey, animFrame);
   if (scr === "investScreen") drawScene(animFrame);
   if (scr === "interrogScreen") {
     const act = ACTS[state.actIdx];
@@ -1232,17 +1339,19 @@ function drawReticle(ctx, x, y, label, found, t) {
     ctx.stroke();
   });
 
-  // Etiqueta com fundo escuro legível
+  // Etiqueta com fundo escuro legível (acima da faixa de dica/barra)
   ctx.font = "bold 10px monospace";
   const tw = ctx.measureText(label).width + 12;
-  ctx.fillStyle = "rgba(4, 8, 16, 0.86)";
-  ctx.fillRect(x - tw / 2, y + r + 5, tw, 16);
+  const maxLabelY = (ctx.canvas ? ctx.canvas.height : 520) - 74;
+  const labelTop = Math.min(maxLabelY, y + r + 5);
+  ctx.fillStyle = "rgba(4, 8, 16, 0.88)";
+  ctx.fillRect(x - tw / 2, labelTop, tw, 16);
   ctx.strokeStyle = found ? "rgba(0,230,118,0.6)" : "rgba(0,229,255,0.6)";
   ctx.lineWidth = 1;
-  ctx.strokeRect(x - tw / 2, y + r + 5, tw, 16);
+  ctx.strokeRect(x - tw / 2, labelTop, tw, 16);
   ctx.fillStyle = found ? "#00e676" : "#e6f1ff";
   ctx.textAlign = "center";
-  ctx.fillText(label, x, y + r + 16);
+  ctx.fillText(label, x, labelTop + 11);
   ctx.restore();
 }
 
@@ -1322,7 +1431,7 @@ function drawScene(t = 0) {
   });
 
   // Indicador panorâmico (barra de posição esquerda <-> direita)
-  const barW = Math.min(180, w * 0.5), barX = (w - barW) / 2, barY = h - 46;
+  const barW = Math.min(180, w * 0.5), barX = (w - barW) / 2, barY = h - 12;
   sceneCtx.fillStyle = "rgba(0, 229, 255, 0.14)";
   sceneCtx.fillRect(barX, barY, barW, 4);
   const thumbW = Math.max(26, barW * (w / worldW));
@@ -1399,7 +1508,7 @@ function onSceneEnd(e) {
     px = pt.px; py = pt.py;
   }
   const { w, h, worldW, offsetX } = getWorldDims();
-  const barW = Math.min(180, w * 0.5), barX = (w - barW) / 2, barY = h - 46;
+  const barW = Math.min(180, w * 0.5), barX = (w - barW) / 2, barY = h - 12;
 
   // Toque direto nas setas ◀ / ▶ para rolar o mapa sem mover a lanterna
   if (px < 44 && py > h * 0.35 && py < h * 0.65) {
@@ -1692,7 +1801,7 @@ function nextQuestion() {
     else showEnding("sombrio");
     return;
   }
-  startAct(state.actIdx + 1);
+  openActTransition(state.actIdx + 1);
 }
 
 // ==================== MINI-DESAFIO (ATO 3) ====================
@@ -1743,7 +1852,7 @@ function useDroneOverride() {
   document.getElementById("miniPhase2").style.display = "none";
   document.getElementById("miniPhase3").style.display = "block";
 }
-function finishMiniGame() { stopTimers(); startAct(3); }
+function finishMiniGame() { stopTimers(); openActTransition(3); }
 
 // ==================== FINAIS ====================
 function showEnding(key) {
@@ -1813,7 +1922,7 @@ document.getElementById("btnInstallPwa").onclick = async () => {
 };
 
 if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=714").then(r => r.update()).catch(() => {}));
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=715").then(r => r.update()).catch(() => {}));
 }
 
 loadSave();
