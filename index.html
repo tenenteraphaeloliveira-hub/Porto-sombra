@@ -88,7 +88,7 @@
     #titleScreen {
       justify-content: space-between; padding: 28px 20px 24px;
       background-color: #060a14;
-      background-image: url('./assets/capa.jpg?v=723');
+      background-image: url('./assets/capa.jpg?v=724');
       background-size: cover;
       background-position: center;
       background-repeat: no-repeat;
@@ -153,6 +153,20 @@
       background: rgba(4,7,14,0.76); padding: 4px 10px; border-radius: 999px;
       border: 1px solid rgba(0,229,255,0.22); pointer-events: none; white-space: nowrap;
     }
+
+    .hint-btn-pill {
+      position: absolute; top: 8px; left: 10px; z-index: 16;
+      background: rgba(255, 179, 0, 0.16); color: #ffd54f;
+      border: 1px solid var(--amber); border-radius: 999px;
+      padding: 4px 10px; font-size: 10px; font-weight: 800; letter-spacing: 0.6px;
+      cursor: pointer; display: none;
+    }
+    .hint-btn-pill.ready { display: inline-flex; animation: pulse 1.2s infinite; }
+    .torch-badge {
+      font-size: 10px; color: var(--green); font-weight: 800; letter-spacing: 0.6px;
+      margin-top: 2px;
+    }
+
     .hud-bottom {
       position: relative; z-index: 20; display: flex; gap: 8px; padding: 10px 12px;
       background: rgba(5, 8, 16, 0.96); border-top: 1px solid var(--border);
@@ -287,7 +301,7 @@
     }
     .keypad { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
 
-    /* ENDING SCREEN (EXPANDED v7.23) */
+    /* ENDING SCREEN (EXPANDED v7.24) */
     #endingScreen { background: #04060b; overflow-y: auto; padding: 18px; gap: 12px; }
     .ending-art-wrap {
       position: relative; width: 100%; aspect-ratio: 16/9; border-radius: 10px;
@@ -436,7 +450,7 @@
   <section id="titleScreen" class="screen active">
     <div class="title-overlay"></div>
     <div class="title-top">
-      <span class="badge">PMM // ARQUIVO CONFIDENCIAL v7.23</span>
+      <span class="badge">PMM // ARQUIVO CONFIDENCIAL v7.24</span>
       <h1 class="game-title">PORTO SOMBRA</h1>
       <div class="game-sub">CAP. DANTE VALENTE • OPERAÇÃO TECH-NOIR</div>
       <div class="endings-bar">
@@ -479,11 +493,13 @@
       <div style="text-align:right;">
         <div id="hudTimer" class="hud-timer">02:30</div>
         <div id="hudStatus" style="font-size:10px;color:#ff5c7c;">REC ● BODYCAM 4K</div>
+        <div id="hudTorch" class="torch-badge">FOCO LV.1</div>
       </div>
     </div>
     <div id="radioToast" class="radio-toast"></div>
     <div class="scene-wrap" id="sceneWrap">
       <canvas id="sceneCanvas"></canvas>
+      <button id="btnHintPulse" class="hint-btn-pill" type="button">💡 DICA (-10s)</button>
       <div class="hint-bar">Arraste a lanterna até as bordas p/ rolar • Toque nas pistas</div>
       <button id="btnPanMode" class="pan-mode-pill" type="button">🔦 LANTERNA</button>
     </div>
@@ -653,7 +669,7 @@
 </div>
 
 <script>
-const VER = "?v=723";
+const VER = "?v=724";
 const PROLOGUE = [
   { tag: "CENA 1 / 4 — A CIDADE", text: "PORTO SOMBRA, 22h47. A chuva nunca lava essa cidade — só esconde os rastros de quem manda nela." },
   { tag: "CENA 2 / 4 — O MOTIVO", text: "Há 48 horas, minha esposa — Dra. Helena Valente, engenheira-chefe da Aegis NeuroTech — recusou entregar ao governo o protocolo que bloqueia invasões neurais." },
@@ -671,6 +687,7 @@ const ACTS = [
       { id: "c1_cafe", name: "Caneca de Café", x: 0.19, y: 0.63, desc: "Resíduo químico detectado: sedativo de ação rápida (Midazolam sintético)." },
       { id: "c1_cracha", name: "Crachá Doca 09", x: 0.46, y: 0.92, desc: "Cartão temporário da zona portuária encontrado atrás da mesa." }
     ],
+    decoys: [{ id: "d1_1", name: "Reflexo no Vidro", x: 0.63, y: 0.38, penalty: 12, msg: "Falsa pista! Apenas reflexo da chuva (-12s)." }],
     questions: [
       { q: "Saí às 20h, Helena tinha reunião fechada às 22h...", type: "lie", proof: "c1_term", bpm: 112 },
       { q: "Usaram a digital dela à força para abrir o cofre...", type: "lie", proof: "c1_cofre", bpm: 118 },
@@ -688,6 +705,7 @@ const ACTS = [
       { id: "c2_carta", name: "Carta Náutica", x: 0.54, y: 0.65, desc: "Rota traçada do Cais 09 direto para o cargueiro MV Leviatã." },
       { id: "c2_comb", name: "Recibo Combustível", x: 0.86, y: 0.82, desc: "Abastecimento de lancha rápida registrado hoje às 21h10." }
     ],
+    decoys: [{ id: "d2_1", name: "Lata Vazia", x: 0.31, y: 0.84, penalty: 12, msg: "Falsa pista! Recipiente sem resíduo (-12s)." }],
     questions: [
       { q: "Só faço manutenção no porto, nunca encostei na Torre Aegis...", type: "lie", proof: "c2_srv", bpm: 116 },
       { q: "Nunca trouxeram nenhuma refém para dentro deste galpão...", type: "lie", proof: "c2_luva", bpm: 122 },
@@ -706,6 +724,7 @@ const ACTS = [
       { id: "c3_maleta", name: "Maleta Antídoto", x: 0.65, y: 0.86, desc: "Contém 2 doses intactas do antídoto para despertar Helena." },
       { id: "c3_nota", name: "Bilhete de Override", x: 0.88, y: 0.90, desc: "Sequência de emergência anotada no painel: 1 - 3 - 4 - 2." }
     ],
+    decoys: [{ id: "d3_1", name: "Cabo de Rede", x: 0.43, y: 0.72, penalty: 12, msg: "Falsa pista! Sem tráfego ativo (-12s)." }],
     questions: [
       { q: "Isso é só espionagem corporativa entre empresas rivais...", type: "lie", proof: "c3_sat", bpm: 114 },
       { q: "Sem nome — e ninguém deu ordem para matar sua esposa...", type: "lie", proof: "c3_cont", bpm: 128 },
@@ -725,6 +744,7 @@ const ACTS = [
       { id: "c4_omega", name: "Cartão Nível Ômega", x: 0.20, y: 0.92, desc: "Credencial biométrica exclusiva de Arthur Vance registrada na porta." },
       { id: "c4_radio", name: "Rádio PMM Público", x: 0.91, y: 0.68, desc: "Capaz de transmitir provas em rede aberta para todas as viaturas." }
     ],
+    decoys: [{ id: "d4_1", name: "LED de Standby", x: 0.34, y: 0.56, penalty: 12, msg: "Falsa pista! Sensor inativo (-12s)." }],
     questions: [
       { q: "A PMM jamais cooperou com esse sequestro...", type: "lie", proof: "c4_ordem", bpm: 118 },
       { q: "Jamais contratamos mercenários ou autorizamos violência...", type: "lie", proof: "c4_off", bpm: 124 },
@@ -732,6 +752,43 @@ const ACTS = [
       { q: "Não existe acordo entre a Aegis e o governo para vigilância neural...", type: "lie", proof: "c4_lic", bpm: 122 },
       { q: "Eu nem sequer tenho acesso físico a este bunker...", type: "lie", proof: "c4_omega", bpm: 116 },
       { q: "Ninguém lá fora jamais vai acreditar num capitão desertor...", type: "doubt", altProof: "c4_radio", bpm: 105 }
+    ]
+  },
+  {
+    id: 5, name: "ATO 5 — ESTALEIRO SUL (DOCAS DE REPARO)", assetKey: "ato2", time: 165, suspect: "Inspetor Moura (Duplo Agente)", susType: "moura", susColor: "#38bdf8", askCount: 3,
+    radioMsg: "📻 DRA. HELENA: 'Dante, o servidor secundário está no Estaleiro Sul! Eles tentam limpar os logs antes da perícia!'",
+    clues: [
+      { id: "c5_log", name: "HD Espelhado", x: 0.24, y: 0.54, desc: "Cópia intacta do acesso remoto ao cofre do 84º andar." },
+      { id: "c5_chave", name: "Chave Mestras", x: 0.56, y: 0.68, desc: "Abre o cofre de contingência do bunker sem alarme." },
+      { id: "c5_audio", name: "Gravador de Voz", x: 0.79, y: 0.52, desc: "Confirma ordem verbal de Moura para atrasar viaturas." },
+      { id: "c5_peca", name: "Lente Óptica Pro", x: 0.42, y: 0.84, desc: "UPGRADE: Amplia o raio da lanterna tática em +35%." }
+    ],
+    decoys: [
+      { id: "d5_1", name: "Cabo Solto", x: 0.67, y: 0.82, penalty: 12, msg: "Falsa pista! Apenas fiação antiga do estaleiro (-12s)." }
+    ],
+    questions: [
+      { q: "Eu nunca enviei ordem para atrasar as viaturas da PMM...", type: "lie", proof: "c5_audio", bpm: 121 },
+      { q: "Não existe cópia do log do 84º andar neste estaleiro...", type: "lie", proof: "c5_log", bpm: 117 },
+      { q: "Apenas cumpri protocolo de segurança de rotina...", type: "doubt", proof: null, bpm: 103 }
+    ]
+  },
+  {
+    id: 6, name: "ATO 6 — CÚPULA DO PORTO (CONFRONTO FINAL)", assetKey: "ato4", time: 185, suspect: "Cel. Ferro & Arthur Vance", susType: "ferro", susColor: "#ff5252", askCount: 4,
+    radioMsg: "📻 DRA. HELENA: 'É agora, Dante! Todas as provas reunidas — feche o cerco na Cúpula!'",
+    clues: [
+      { id: "c6_ordem", name: "Ordem Sombra Zero", x: 0.16, y: 0.84, desc: "Assinada pelo Cel. Ferro autorizando cobertura policial ao sequestro." },
+      { id: "c6_off", name: "Extrato Offshore", x: 0.58, y: 0.70, desc: "Transferência de US$ 4 milhões para a célula mercenária de Espectro." },
+      { id: "c6_srv", name: "Servidor Upload 94%", x: 0.49, y: 0.45, desc: "Ativo em tempo real — integrando o protocolo neural à rede da cidade." },
+      { id: "c6_radio", name: "Rádio PMM Público", x: 0.88, y: 0.68, desc: "Capaz de transmitir provas em rede aberta para todas as viaturas." }
+    ],
+    decoys: [
+      { id: "d6_1", name: "Terminal Morto", x: 0.33, y: 0.64, penalty: 12, msg: "Falsa pista! Terminal desconectado sem dados (-12s)." }
+    ],
+    questions: [
+      { q: "A PMM jamais cooperou com esse sequestro...", type: "lie", proof: "c6_ordem", bpm: 120 },
+      { q: "Jamais contratamos mercenários ou autorizamos violência...", type: "lie", proof: "c6_off", bpm: 126 },
+      { q: "Esse servidor aqui é apenas um banco de testes desligado...", type: "lie", proof: "c6_srv", bpm: 122 },
+      { q: "Ninguém lá fora jamais vai acreditar num capitão desertor...", type: "doubt", altProof: "c6_radio", bpm: 108 }
     ]
   }
 ];
@@ -759,7 +816,7 @@ const ENDINGS = {
 
 // ==================== ESTADO & ASSETS ====================
 const SAVE_KEY = "porto_sombra_save_v7";
-let state = { actIdx: 0, found: [], droneCode: false, endings: {}, audio: true };
+let state = { actIdx: 0, found: [], droneCode: false, endings: {}, audio: true, torchLevel: 1 };
 let assets = {};
 let animFrame = 0;
 
@@ -890,6 +947,35 @@ const ACT_TRANSITIONS = {
       "O estabilizador segurou a mente de Helena por um fio, mas o pacote principal já tinha sido roteado para baixo da cidade. A missão deixou de ser resgate e virou contenção.",
       "Dante revê mentalmente os arquivos antigos da corporação: ordens arquivadas, promoções relâmpago e o nome do Coronel Ferro em notas que nunca deveriam existir.",
       "Com o bunker localizado a -40m, o Capitão entende que não há retorno limpo depois dessa porta: ou ele expõe o sistema inteiro à luz do dia, ou queima tudo antes que o upload termine."
+    ]
+  },
+  4: {
+    kicker: "INTERLÚDIO 4 • ATO 4 → ATO 5",
+    title: "FOGO AMIGO NO ESTALEIRO",
+    gtaCoords: "23.591° S • 46.612° W // ESTALEIRO SUL",
+    gtaLoc: "ESTALEIRO SUL — DOCAS DE REPARO",
+    fromPt: { x: 0.46, y: 0.80, label: "BUNKER -40m" },
+    toPt:   { x: 0.24, y: 0.56, label: "ESTALEIRO SUL" },
+    distText: "5.2 km",
+    assetKey: "ato2",
+    objective: "OBJETIVO: RECUPERAR O HD ESPELHADO",
+    pages: [
+      "O bunker não era o último nó: antes que a perícia lacrasse o perímetro, uma cópia do log seguiu para o Estaleiro Sul.",
+      "Dante reconhece a assinatura do Inspetor Moura nos desvios de viatura — a traição vinha de dentro da própria rede."
+    ]
+  },
+  5: {
+    kicker: "INTERLÚDIO 5 • ATO 5 → ATO 6",
+    title: "CERCO NA CÚPULA",
+    gtaCoords: "23.550° S • 46.633° W // CÚPULA DO PORTO",
+    gtaLoc: "CÚPULA DO PORTO",
+    fromPt: { x: 0.24, y: 0.56, label: "ESTALEIRO SUL" },
+    toPt:   { x: 0.72, y: 0.28, label: "CÚPULA" },
+    distText: "4.1 km",
+    assetKey: "ato4",
+    objective: "OBJETIVO: FECHAR O CERCO FINAL",
+    pages: [
+      "Com a lente óptica aprimorada e o HD nas mãos, Dante sobe até a Cúpula do Porto para o confronto definitivo."
     ]
   }
 };
@@ -1325,6 +1411,13 @@ function updateInvestHud() {
   tEl.textContent = timerPaused ? `⏸ ${m}:${s}` : `${m}:${s}`;
   tEl.className = "hud-timer" + (timerPaused ? " paused" : (timeLeft <= 25 ? " danger" : ""));
   document.getElementById("btnGoInterrog").disabled = state.found.length < Math.min(3, act.clues.length);
+  const hintBtn = document.getElementById("btnHintPulse");
+  if (hintBtn) {
+    const needHint = !timerPaused && timeLeft <= 45 && state.found.length < act.clues.length;
+    hintBtn.classList.toggle("ready", needHint);
+  }
+  const torchEl = document.getElementById("hudTorch");
+  if (torchEl) torchEl.textContent = "FOCO LV." + (state.torchLevel || 1);
 }
 
 function drawPerspectiveFloor(ctx, w, h, yHorizon, lineCol, floorTop, floorBot) {
@@ -1732,7 +1825,9 @@ function drawScene(t = 0) {
 
   // Máscara ESCURA REAL da Lanterna Tática (97% preto fora do facho)
   const lx = lantern.x * w, ly = lantern.y * h;
-  const rad = sceneCtx.createRadialGradient(lx, ly, 26, lx, ly, 145);
+  const torchBonus = Math.min(2, (state.torchLevel || 1) - 1);
+  const beamRadius = 145 + torchBonus * 45;
+  const rad = sceneCtx.createRadialGradient(lx, ly, 26 + torchBonus * 10, lx, ly, beamRadius);
   rad.addColorStop(0, "rgba(0, 229, 255, 0.08)");
   rad.addColorStop(0.45, "rgba(0, 0, 0, 0.18)");
   rad.addColorStop(0.82, "rgba(2, 4, 9, 0.90)");
@@ -1747,7 +1842,7 @@ function drawScene(t = 0) {
     if (sx < -40 || sx > w + 40) return;
     const isFound = state.found.includes(c.id);
     const dist = Math.hypot(sx - lx, sy - ly);
-    if (dist < 115) {
+    if (dist < beamRadius * 0.8) {
       drawReticle(sceneCtx, sx, sy, (isFound ? "✔ " : "") + c.name, isFound, t);
     } else if (isFound) {
       // Marcação discreta apenas para pistas já coletadas fora do foco
@@ -1772,6 +1867,16 @@ function drawScene(t = 0) {
   sceneCtx.fillStyle = camX < 0.96 ? "rgba(0,229,255,0.65)" : "rgba(255,255,255,0.12)";
   sceneCtx.fillText("▶", w - 24, h * 0.5);
 
+  if (hintPing && animFrame < hintPing.until) {
+    const hx = hintPing.x * worldW - offsetX;
+    const hy = hintPing.y * h;
+    const pr = 14 + ((animFrame * 1.4) % 36);
+    sceneCtx.save();
+    sceneCtx.strokeStyle = "rgba(255, 179, 0, 0.85)";
+    sceneCtx.lineWidth = 2.5;
+    sceneCtx.beginPath(); sceneCtx.arc(hx, hy, pr, 0, Math.PI * 2); sceneCtx.stroke();
+    sceneCtx.restore();
+  }
   // Cantoneiras HUD da Bodycam
   sceneCtx.strokeStyle = "rgba(0,229,255,0.35)"; sceneCtx.lineWidth = 2;
   [[10,10,1,1],[w-10,10,-1,1],[10,h-38,1,-1],[w-10,h-38,-1,-1]].forEach(([x,y,dx,dy]) => {
@@ -1886,17 +1991,39 @@ function onSceneEnd(e) {
   if (pointerMoved || hadMultiTouch || Math.abs(totalDx) > 8) return;
 
   const act = ACTS[state.actIdx];
+  let hitClue = false;
   for (let c of act.clues) {
     const sx = c.x * worldW - offsetX;
     const sy = c.y * h;
     const dist = Math.hypot(sx - px, sy - py);
     if (dist < 48) {
       if (!state.found.includes(c.id)) {
-        state.found.push(c.id); saveGame();
+        state.found.push(c.id);
+        if (c.name.toUpperCase().includes("LENTE") || c.name.toUpperCase().includes("UPGRADE")) {
+          state.torchLevel = Math.min(3, (state.torchLevel || 1) + 1);
+        }
+        saveGame();
         playBeep(920, 0.12, "triangle", 0.1); vibrate(40);
       }
       openClueModal(c); updateInvestHud();
+      hitClue = true;
       break;
+    }
+  }
+  if (!hitClue && act.decoys) {
+    for (let d of act.decoys) {
+      const sx = d.x * worldW - offsetX;
+      const sy = d.y * h;
+      if (Math.hypot(sx - px, sy - py) < 44) {
+        const pen = d.penalty || 12;
+        timeLeft = Math.max(5, timeLeft - pen);
+        playBeep(170, 0.24, "sawtooth", 0.1); vibrate([70, 40, 70]);
+        const toast = document.getElementById("radioToast");
+        toast.textContent = "⚠️ " + d.msg; toast.style.display = "block";
+        setTimeout(() => toast.style.display = "none", 3200);
+        updateInvestHud();
+        break;
+      }
     }
   }
 }
@@ -1972,6 +2099,20 @@ function closeModal() {
   timerPaused = false;
   if (document.getElementById("investScreen").classList.contains("active")) updateInvestHud();
 }
+
+
+let hintPing = null;
+document.getElementById("btnHintPulse").onclick = () => {
+  const act = ACTS[state.actIdx];
+  const nextClue = act.clues.find(c => !state.found.includes(c.id));
+  if (!nextClue) return;
+  timeLeft = Math.max(5, timeLeft - 10);
+  const { worldW } = getWorldDims();
+  camX = Math.max(0, Math.min(1, nextClue.x - 0.15));
+  hintPing = { x: nextClue.x, y: nextClue.y, until: animFrame + 140 };
+  playBeep(1040, 0.14, "sine", 0.08);
+  updateInvestHud();
+};
 
 document.getElementById("btnGoInterrog").onclick = () => startInterrogation();
 
@@ -2055,6 +2196,14 @@ function drawSuspectPortrait(act, stressed, t = 0) {
     ctx.beginPath(); ctx.moveTo(cx - 28, cy - 14); ctx.lineTo(cx + 28, cy - 14); ctx.lineTo(cx + 24, cy + 31); ctx.lineTo(cx - 24, cy + 31); ctx.closePath(); ctx.fill();
     ctx.strokeStyle = "#ff2a55"; ctx.lineWidth = 1.6;
     ctx.strokeRect(cx - 21, cy - 7, 42, 9);
+  } else if (act.susType === "moura") {
+    // Inspetor Moura: costeletas marcadas + óculos escuros de lente fina
+    ctx.fillStyle = "#1f2937";
+    ctx.fillRect(cx - 28, cy - 18, 7, 26); ctx.fillRect(cx + 21, cy - 18, 7, 26);
+    ctx.fillStyle = "rgba(56, 189, 248, 0.35)";
+    ctx.fillRect(cx - 21, cy - 8, 18, 10); ctx.fillRect(cx + 3, cy - 8, 18, 10);
+    ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 1.4;
+    ctx.strokeRect(cx - 21, cy - 8, 18, 10); ctx.strokeRect(cx + 3, cy - 8, 18, 10);
   } else {
     // Cabelo grisalho + bigode + quepe militar discreto
     ctx.fillStyle = "#4b5563";
@@ -2232,7 +2381,8 @@ function nextQuestion() {
   const actId = ACTS[state.actIdx].id;
   if (actId === 2 && qHits >= 3) state.droneCode = true;
   if (actId === 3) { startMiniGame(); return; }
-  if (actId === 4) {
+  if (actId === 4) { openActTransition(4); return; }
+  if (actId === 6) {
     if (qHits >= 3) showScreen("choiceScreen");
     else showEnding("sombrio");
     return;
@@ -2440,7 +2590,7 @@ document.getElementById("btnInstallPwa").onclick = async () => {
 };
 
 if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=723").then(r => r.update()).catch(() => {}));
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=724").then(r => r.update()).catch(() => {}));
 }
 
 loadSave();
