@@ -88,7 +88,7 @@
     #titleScreen {
       justify-content: space-between; padding: 28px 20px 24px;
       background-color: #060a14;
-      background-image: url('./assets/capa.jpg?v=724');
+      background-image: url('./assets/capa.jpg?v=725');
       background-size: cover;
       background-position: center;
       background-repeat: no-repeat;
@@ -301,7 +301,7 @@
     }
     .keypad { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
 
-    /* ENDING SCREEN (EXPANDED v7.24) */
+    /* ENDING SCREEN (EXPANDED v7.25) */
     #endingScreen { background: #04060b; overflow-y: auto; padding: 18px; gap: 12px; }
     .ending-art-wrap {
       position: relative; width: 100%; aspect-ratio: 16/9; border-radius: 10px;
@@ -401,6 +401,47 @@
       background: rgba(255, 179, 0, 0.12); color: var(--amber); border-color: rgba(255,179,0,0.35);
     }
 
+
+    .bodycam-vignette {
+      position: absolute; inset: 0; pointer-events: none; z-index: 13;
+      background: radial-gradient(circle at center, transparent 54%, rgba(0, 0, 0, 0.72) 100%);
+    }
+    .scene-wrap.glitching #sceneCanvas {
+      animation: bodycamGlitch 0.22s steps(2, end) 2;
+    }
+    .scene-wrap.low-time #sceneCanvas {
+      animation: lowTimeShake 0.35s infinite;
+    }
+    @keyframes bodycamGlitch {
+      0% { transform: translate(0, 0); filter: hue-rotate(0deg); }
+      33% { transform: translate(-5px, 2px); filter: hue-rotate(45deg); }
+      66% { transform: translate(5px, -2px); filter: hue-rotate(-35deg); }
+      100% { transform: translate(0, 0); filter: hue-rotate(0deg); }
+    }
+    @keyframes lowTimeShake {
+      0%, 100% { transform: translate(0, 0); }
+      50% { transform: translate(1.2px, -0.8px); }
+    }
+    .evidence-stamp {
+      display: inline-block; font-size: 9px; font-weight: 900; letter-spacing: 1px;
+      padding: 2px 6px; border-radius: 3px; margin-bottom: 5px;
+      color: #ff8a80; border: 1px solid rgba(255, 82, 82, 0.55);
+      background: rgba(255, 42, 85, 0.12); transform: rotate(-1.2deg);
+    }
+    .evidence-stamp.ok {
+      color: #69f0ae; border-color: rgba(0, 230, 118, 0.55);
+      background: rgba(0, 230, 118, 0.12);
+    }
+    .notebook-links {
+      display: flex; flex-wrap: wrap; gap: 5px; padding: 6px 8px;
+      border-radius: 6px; background: rgba(0, 229, 255, 0.05);
+      border: 1px solid rgba(0, 229, 255, 0.18); font-size: 10px; color: var(--muted);
+    }
+    .notebook-link-chip {
+      padding: 2px 7px; border-radius: 4px; background: rgba(0,229,255,0.12);
+      color: var(--cyan); font-weight: 700;
+    }
+
     /* MODALS */
     .modal-bg {
       position: absolute; inset: 0; z-index: 50; background: rgba(2, 4, 10, 0.86);
@@ -450,7 +491,7 @@
   <section id="titleScreen" class="screen active">
     <div class="title-overlay"></div>
     <div class="title-top">
-      <span class="badge">PMM // ARQUIVO CONFIDENCIAL v7.24</span>
+      <span class="badge">PMM // ARQUIVO CONFIDENCIAL v7.25</span>
       <h1 class="game-title">PORTO SOMBRA</h1>
       <div class="game-sub">CAP. DANTE VALENTE • OPERAÇÃO TECH-NOIR</div>
       <div class="endings-bar">
@@ -499,6 +540,7 @@
     <div id="radioToast" class="radio-toast"></div>
     <div class="scene-wrap" id="sceneWrap">
       <canvas id="sceneCanvas"></canvas>
+      <div class="bodycam-vignette"></div>
       <button id="btnHintPulse" class="hint-btn-pill" type="button">💡 DICA (-10s)</button>
       <div class="hint-bar">Arraste a lanterna até as bordas p/ rolar • Toque nas pistas</div>
       <button id="btnPanMode" class="pan-mode-pill" type="button">🔦 LANTERNA</button>
@@ -669,7 +711,7 @@
 </div>
 
 <script>
-const VER = "?v=724";
+const VER = "?v=725";
 const PROLOGUE = [
   { tag: "CENA 1 / 4 — A CIDADE", text: "PORTO SOMBRA, 22h47. A chuva nunca lava essa cidade — só esconde os rastros de quem manda nela." },
   { tag: "CENA 2 / 4 — O MOTIVO", text: "Há 48 horas, minha esposa — Dra. Helena Valente, engenheira-chefe da Aegis NeuroTech — recusou entregar ao governo o protocolo que bloqueia invasões neurais." },
@@ -1017,10 +1059,20 @@ function drawGtaMap(ctx, w, h, info, elapsed) {
     else stageEl.textContent = "3/3 ZOOM IN — ALVO TRAVADO";
   }
 
-  // Linha de rota tracejada
-  ctx.strokeStyle = "rgba(255, 179, 0, 0.55)"; ctx.setLineDash([7, 6]); ctx.lineWidth = 2.5;
+  // Trilha luminosa + rota tracejada GTA V
+  ctx.save();
+  ctx.shadowColor = "#ffb300"; ctx.shadowBlur = 12;
+  ctx.strokeStyle = "rgba(255, 179, 0, 0.25)"; ctx.lineWidth = 6;
+  ctx.beginPath(); ctx.moveTo(fx, fy); ctx.lineTo(tx, ty); ctx.stroke();
+  ctx.shadowBlur = 0;
+  ctx.strokeStyle = "rgba(255, 213, 79, 0.85)"; ctx.setLineDash([7, 6]); ctx.lineWidth = 2.2;
   ctx.beginPath(); ctx.moveTo(fx, fy); ctx.lineTo(tx, ty); ctx.stroke();
   ctx.setLineDash([]);
+  ctx.restore();
+  // Radar pulse no destino
+  const pulseR = 12 + ((elapsed * 1.2) % 28);
+  ctx.strokeStyle = "rgba(255, 42, 85, 0.45)"; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.arc(tx, ty, pulseR, 0, Math.PI * 2); ctx.stroke();
 
   // Marcador origem
   ctx.fillStyle = "#00e5ff"; ctx.beginPath(); ctx.arc(fx, fy, 7, 0, Math.PI * 2); ctx.fill();
@@ -1823,17 +1875,35 @@ function drawScene(t = 0) {
   }
   sceneCtx.restore();
 
-  // Máscara ESCURA REAL da Lanterna Tática (97% preto fora do facho)
+  // Pós-processamento de tempo crítico
+  const wrapEl = document.getElementById("sceneWrap");
+  if (wrapEl) wrapEl.classList.toggle("low-time", !timerPaused && timeLeft > 0 && timeLeft <= 20);
+
+  // Máscara ESCURA REAL + bloom volumétrico da Lanterna Tática
   const lx = lantern.x * w, ly = lantern.y * h;
   const torchBonus = Math.min(2, (state.torchLevel || 1) - 1);
   const beamRadius = 145 + torchBonus * 45;
-  const rad = sceneCtx.createRadialGradient(lx, ly, 26 + torchBonus * 10, lx, ly, beamRadius);
-  rad.addColorStop(0, "rgba(0, 229, 255, 0.08)");
-  rad.addColorStop(0.45, "rgba(0, 0, 0, 0.18)");
-  rad.addColorStop(0.82, "rgba(2, 4, 9, 0.90)");
-  rad.addColorStop(1, "rgba(2, 3, 7, 0.97)");
+  const rad = sceneCtx.createRadialGradient(lx, ly, 22 + torchBonus * 10, lx, ly, beamRadius);
+  rad.addColorStop(0, "rgba(0, 229, 255, 0.14)");
+  rad.addColorStop(0.28, "rgba(0, 184, 212, 0.06)");
+  rad.addColorStop(0.55, "rgba(0, 0, 0, 0.24)");
+  rad.addColorStop(0.84, "rgba(2, 4, 9, 0.92)");
+  rad.addColorStop(1, "rgba(2, 3, 7, 0.98)");
   sceneCtx.fillStyle = rad;
   sceneCtx.fillRect(0, 0, w, h);
+
+  // Partículas suspensas iluminadas apenas dentro do facho
+  sceneCtx.save();
+  for (let i = 0; i < 16; i++) {
+    const ang = (i * 2.39996) + t * 0.015;
+    const dist = ((i * 19 + t * 0.7) % (beamRadius * 0.75));
+    const px = lx + Math.cos(ang) * dist;
+    const py = ly + Math.sin(ang) * dist;
+    const alpha = Math.max(0, 0.42 * (1 - dist / (beamRadius * 0.75)));
+    sceneCtx.fillStyle = `rgba(180, 245, 255, ${alpha.toFixed(2)})`;
+    sceneCtx.beginPath(); sceneCtx.arc(px, py, 1.4, 0, Math.PI * 2); sceneCtx.fill();
+  }
+  sceneCtx.restore();
 
   // Retículo tático: só revela a pista quando o facho da lanterna passa por cima
   act.clues.forEach(c => {
@@ -2018,6 +2088,7 @@ function onSceneEnd(e) {
         const pen = d.penalty || 12;
         timeLeft = Math.max(5, timeLeft - pen);
         playBeep(170, 0.24, "sawtooth", 0.1); vibrate([70, 40, 70]);
+        if (wrapEl) { wrapEl.classList.remove("glitching"); void wrapEl.offsetWidth; wrapEl.classList.add("glitching"); setTimeout(() => wrapEl.classList.remove("glitching"), 500); }
         const toast = document.getElementById("radioToast");
         toast.textContent = "⚠️ " + d.msg; toast.style.display = "block";
         setTimeout(() => toast.style.display = "none", 3200);
@@ -2059,7 +2130,7 @@ function renderNotebookModal() {
     bodyItems = act.clues.map(c => {
       const ok = state.found.includes(c.id);
       return ok
-        ? `<div class="clue-item"><b>${c.name}<span class="clue-tag">COLETADA</span></b>${c.desc}</div>`
+        ? `<div class="clue-item"><span class="evidence-stamp ok">EVIDÊNCIA // ATO ${act.id}</span><b>${c.name}<span class="clue-tag">COLETADA</span></b>${c.desc}</div>`
         : `<div class="clue-item locked"><b>${c.name}<span class="clue-tag pending">PENDENTE</span></b>Varra a cena com a lanterna para registrar este indício.</div>`;
     }).join("");
   } else if (notebookFilter === "diary") {
@@ -2084,6 +2155,7 @@ function renderNotebookModal() {
         <span>CAP. DANTE</span>
       </div>
       ${tabsHtml}
+      ${state.found.length >= 2 ? `<div class="notebook-links"><span>CONEXÕES:</span>${state.found.map(id => { const cl = act.clues.find(x=>x.id===id); return cl ? `<span class="notebook-link-chip">🔗 ${cl.name}</span>` : ""; }).join("")}</div>` : ""}
       ${bodyItems}
     </div>
   `;
@@ -2135,6 +2207,10 @@ function drawSuspectPortrait(act, stressed, t = 0) {
 
   ctx.strokeStyle = "rgba(0,229,255,0.06)";
   for (let gx = 0; gx < w; gx += 24) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke(); }
+  // Linha de varredura biométrica horizontal
+  const scanY = (t * 2.2) % h;
+  ctx.fillStyle = stressLevel >= 75 ? "rgba(255,42,85,0.14)" : "rgba(0,229,255,0.10)";
+  ctx.fillRect(0, scanY, w, 5);
 
   const cx = w / 2 + jitter, cy = h * 0.44 + breath;
 
@@ -2590,7 +2666,7 @@ document.getElementById("btnInstallPwa").onclick = async () => {
 };
 
 if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=724").then(r => r.update()).catch(() => {}));
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=725").then(r => r.update()).catch(() => {}));
 }
 
 loadSave();
