@@ -1,4 +1,4 @@
-const CACHE_NAME = 'porto-sombra-v7-pwa';
+const CACHE_NAME = 'porto-sombra-v7-1-pwa';
 
 const CORE_ASSETS = [
   './',
@@ -9,14 +9,14 @@ const CORE_ASSETS = [
 ];
 
 const OPTIONAL_ASSETS = [
-  './assets/capa.webp',
-  './assets/ato1.webp',
-  './assets/ato2.webp',
-  './assets/ato3.webp',
-  './assets/ato4.webp',
-  './assets/final_justica.webp',
-  './assets/final_vigilante.webp',
-  './assets/final_sombrio.webp'
+  './assets/capa.jpg',
+  './assets/ato1.jpg',
+  './assets/ato2.jpg',
+  './assets/ato3.jpg',
+  './assets/ato4.jpg',
+  './assets/final_justica.jpg',
+  './assets/final_vigilante.jpg',
+  './assets/final_sombrio.jpg'
 ];
 
 self.addEventListener('install', (event) => {
