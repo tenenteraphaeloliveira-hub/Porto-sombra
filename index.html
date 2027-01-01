@@ -88,7 +88,7 @@
     #titleScreen {
       justify-content: space-between; padding: 28px 20px 24px;
       background-color: #060a14;
-      background-image: url('./assets/capa.jpg?v=727');
+      background-image: url('./assets/capa.jpg?v=728');
       background-size: cover;
       background-position: center;
       background-repeat: no-repeat;
@@ -301,7 +301,7 @@
     }
     .keypad { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
 
-    /* ENDING SCREEN (EXPANDED v7.27) */
+    /* ENDING SCREEN (EXPANDED v7.28) */
     #endingScreen { background: #04060b; overflow-y: auto; padding: 18px; gap: 12px; }
     .ending-art-wrap {
       position: relative; width: 100%; aspect-ratio: 16/9; border-radius: 10px;
@@ -545,7 +545,7 @@
   <section id="titleScreen" class="screen active">
     <div class="title-overlay"></div>
     <div class="title-top">
-      <span class="badge">PMM // ARQUIVO CONFIDENCIAL v7.27</span>
+      <span class="badge">PMM // ARQUIVO CONFIDENCIAL v7.28</span>
       <h1 class="game-title">PORTO SOMBRA</h1>
       <div class="game-sub">CAP. DANTE VALENTE • OPERAÇÃO TECH-NOIR</div>
       <div class="endings-bar">
@@ -781,7 +781,7 @@
 </div>
 
 <script>
-const VER = "?v=727";
+const VER = "?v=728";
 const PROLOGUE = [
   { tag: "CENA 1 / 4 — A CIDADE", text: "PORTO SOMBRA, 22h47. A chuva nunca lava essa cidade — só esconde os rastros de quem manda nela." },
   { tag: "CENA 2 / 4 — O MOTIVO", text: "Há 48 horas, minha esposa — Dra. Helena Valente, engenheira-chefe da Aegis NeuroTech — recusou entregar ao governo o protocolo que bloqueia invasões neurais." },
@@ -1077,18 +1077,61 @@ function updateTitleUI() {
 }
 
 // ==================== ÁUDIO ====================
-let actx = null;
-function playBeep(freq = 600, dur = 0.08, type = "sine", vol = 0.08) {
-  if (!state.audio) return;
+let actx = null, rainGain = null, rainStarted = false;
+function ensureAudio() {
+  if (!state.audio) return null;
   try {
     if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
-    const o = actx.createOscillator(), g = actx.createGain();
+    if (actx.state === "suspended") actx.resume().catch(() => {});
+    if (!rainStarted) {
+      const bufSize = actx.sampleRate * 2;
+      const buf = actx.createBuffer(1, bufSize, actx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * 0.25;
+      const noise = actx.createBufferSource();
+      noise.buffer = buf; noise.loop = true;
+      const filter = actx.createBiquadFilter();
+      filter.type = "bandpass"; filter.frequency.value = 950; filter.Q.value = 0.55;
+      rainGain = actx.createGain();
+      rainGain.gain.value = 0.018;
+      noise.connect(filter); filter.connect(rainGain); rainGain.connect(actx.destination);
+      noise.start();
+      rainStarted = true;
+    }
+    if (rainGain) rainGain.gain.value = state.audio ? 0.018 : 0.0;
+    return actx;
+  } catch (e) { return null; }
+}
+function playBeep(freq = 600, dur = 0.08, type = "sine", vol = 0.09) {
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  try {
+    const o = ctx.createOscillator(), g = ctx.createGain();
     o.type = type; o.frequency.value = freq;
-    g.gain.setValueAtTime(vol, actx.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + dur);
-    o.connect(g); g.connect(actx.destination);
-    o.start(); o.stop(actx.currentTime + dur);
+    g.gain.setValueAtTime(vol, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(); o.stop(ctx.currentTime + dur);
   } catch (e) {}
+}
+function playSfx(kind) {
+  if (!state.audio) return;
+  if (kind === "clue") {
+    playBeep(740, 0.09, "triangle", 0.11);
+    setTimeout(() => playBeep(1080, 0.14, "sine", 0.11), 85);
+  } else if (kind === "decoy") {
+    playBeep(210, 0.16, "sawtooth", 0.12);
+    setTimeout(() => playBeep(125, 0.24, "sawtooth", 0.12), 140);
+  } else if (kind === "objection") {
+    playBeep(330, 0.08, "square", 0.10);
+    setTimeout(() => playBeep(880, 0.18, "sawtooth", 0.11), 70);
+  } else if (kind === "ok") {
+    playBeep(587, 0.10, "triangle", 0.10);
+    setTimeout(() => playBeep(880, 0.16, "triangle", 0.10), 95);
+  } else if (kind === "err") {
+    playBeep(195, 0.18, "sawtooth", 0.11);
+    setTimeout(() => playBeep(140, 0.22, "sawtooth", 0.10), 150);
+  }
 }
 function vibrate(ms = 30) { if (navigator.vibrate) navigator.vibrate(ms); }
 
@@ -2145,11 +2188,32 @@ function drawScene(t = 0) {
     if (dist < beamRadius * 0.8) {
       drawReticle(sceneCtx, sx, sy, (isFound ? "✔ " : "") + c.name, isFound, t);
     } else if (isFound) {
-      // Marcação discreta apenas para pistas já coletadas fora do foco
       sceneCtx.fillStyle = "rgba(0, 230, 118, 0.45)";
       sceneCtx.beginPath(); sceneCtx.arc(sx, sy, 5, 0, Math.PI * 2); sceneCtx.fill();
     }
   });
+  // Pistas falsas (decoys): sinal âmbar/vermelho sutil apenas quando iluminadas de perto
+  if (act.decoys) {
+    act.decoys.forEach(d => {
+      const sx = d.x * worldW - offsetX;
+      const sy = d.y * h;
+      if (sx < -40 || sx > w + 40) return;
+      const dist = Math.hypot(sx - lx, sy - ly);
+      if (dist < beamRadius * 0.55) {
+        sceneCtx.save();
+        sceneCtx.strokeStyle = "rgba(255, 179, 0, 0.55)";
+        sceneCtx.setLineDash([4, 4]);
+        sceneCtx.lineWidth = 1.5;
+        sceneCtx.beginPath(); sceneCtx.arc(sx, sy, 16, 0, Math.PI * 2); sceneCtx.stroke();
+        sceneCtx.setLineDash([]);
+        sceneCtx.font = "bold 9px monospace";
+        sceneCtx.fillStyle = "rgba(255, 201, 71, 0.85)";
+        sceneCtx.textAlign = "center";
+        sceneCtx.fillText("? " + d.name, sx, sy + 28);
+        sceneCtx.restore();
+      }
+    });
+  }
 
   // Indicador panorâmico (barra de posição esquerda <-> direita)
   const barW = Math.min(180, w * 0.5), barX = (w - barW) / 2, barY = h - 12;
@@ -2303,7 +2367,7 @@ function onSceneEnd(e) {
           state.torchLevel = Math.min(3, (state.torchLevel || 1) + 1);
         }
         saveGame();
-        playBeep(920, 0.12, "triangle", 0.1); vibrate(40);
+        playSfx("clue"); vibrate(40);
       }
       openClueModal(c); updateInvestHud();
       hitClue = true;
@@ -2314,11 +2378,12 @@ function onSceneEnd(e) {
     for (let d of act.decoys) {
       const sx = d.x * worldW - offsetX;
       const sy = d.y * h;
-      if (Math.hypot(sx - px, sy - py) < 44) {
+      if (Math.hypot(sx - px, sy - py) < 54) {
         const pen = d.penalty || 12;
         timeLeft = Math.max(5, timeLeft - pen); runStats.decoysHit++; runStats.penaltySec += pen;
-        playBeep(170, 0.24, "sawtooth", 0.1); vibrate([70, 40, 70]);
-        if (wrapEl) { wrapEl.classList.remove("glitching"); void wrapEl.offsetWidth; wrapEl.classList.add("glitching"); setTimeout(() => wrapEl.classList.remove("glitching"), 500); }
+        playSfx("decoy"); vibrate([70, 40, 70]);
+        const sceneWrapEl = document.getElementById("sceneWrap");
+        if (sceneWrapEl) { sceneWrapEl.classList.remove("glitching"); void sceneWrapEl.offsetWidth; sceneWrapEl.classList.add("glitching"); setTimeout(() => sceneWrapEl.classList.remove("glitching"), 500); }
         const toast = document.getElementById("radioToast");
         toast.textContent = "⚠️ " + d.msg; toast.style.display = "block";
         setTimeout(() => toast.style.display = "none", 3200);
@@ -2652,7 +2717,7 @@ function handleAnswer(choice, proofId = null) {
     return;
   }
 
-  if (choice === "lie") triggerObjectionFlash("⚡ OBJEÇÃO!");
+  if (choice === "lie") { triggerObjectionFlash("⚡ OBJEÇÃO!"); playSfx("objection"); }
   const bonus = wasPressed ? 1 : 0;
   const ok = (choice === "doubt" && q.type === "doubt") ||
              (choice === "lie" && (proofId === q.proof || (q.altProof && proofId === q.altProof)));
@@ -2672,14 +2737,14 @@ function handleAnswer(choice, proofId = null) {
     fb.textContent = proofObj
       ? `✔ CONTRADIÇÃO ESMAGADA! ${proofObj.name} desmontou a versão do suspeito.`
       : "✔ LEITURA CORRETA! Você identificou a falha na fala sem forçar uma prova.";
-    playBeep(780, 0.14, "triangle", 0.1); vibrate(45);
+    playSfx("ok"); vibrate(45);
   } else {
     stressLevel = Math.max(15, stressLevel - 8);
     updateStressUI();
     fb.className = "feedback-box err";
     const expected = q.type === "doubt" ? "DUVIDAR" : `PROVA (${(act.clues.find(c=>c.id===q.proof)||{}).name || "evidência"})`;
     fb.textContent = `✖ OBJEÇÃO REBATIDA. O suspeito manteve a narrativa — o ponto fraco aqui era ${expected}.`;
-    playBeep(180, 0.22, "sawtooth", 0.1); vibrate([60, 40, 60]);
+    playSfx("err"); vibrate([60, 40, 60]);
   }
 }
 
@@ -2859,7 +2924,7 @@ function showEnding(key) {
   const copyBtn = document.getElementById("btnCopyReport");
   if (copyBtn) {
     copyBtn.onclick = () => {
-      const txt = `PORTO SOMBRA v7.27 • ${e.title} | Patente: ${grade} (${Math.max(0, score)} pts) | Pistas: ${runStats.cluesFound}/${totalClues} | Interrogatório: ${accPct}% (${runStats.qCorrect}/${runStats.qAnswered}) | Falsas: ${runStats.decoysHit} (-${runStats.penaltySec}s) | Dicas: ${runStats.hintsUsed}`;
+      const txt = `PORTO SOMBRA v7.28 • ${e.title} | Patente: ${grade} (${Math.max(0, score)} pts) | Pistas: ${runStats.cluesFound}/${totalClues} | Interrogatório: ${accPct}% (${runStats.qCorrect}/${runStats.qAnswered}) | Falsas: ${runStats.decoysHit} (-${runStats.penaltySec}s) | Dicas: ${runStats.hintsUsed}`;
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(txt).then(() => { copyBtn.textContent = "✅ COPIADO!"; setTimeout(() => copyBtn.textContent = "📋 COPIAR RESUMO", 1800); }).catch(() => {});
       }
@@ -2879,8 +2944,18 @@ function showEnding(key) {
 }
 
 document.getElementById("btnReplayEnding").onclick = () => {
+  const wrap = document.querySelector(".ending-art-wrap");
+  if (wrap) wrap.scrollIntoView({ behavior: "smooth", block: "center" });
+  ["endStage1", "endStage2", "endStage3"].forEach((id, idx) => {
+    const el = document.getElementById(id);
+    if (el) el.classList.toggle("active", idx === 0);
+  });
+  setTimeout(() => { document.getElementById("endStage2")?.classList.add("active"); }, 600);
+  setTimeout(() => { document.getElementById("endStage3")?.classList.add("active"); }, 1200);
   playEndingAudio(lastEndingKey);
   animateEndingCanvas(lastEndingKey);
+  const btn = document.getElementById("btnReplayEnding");
+  if (btn) { btn.textContent = "▶ TOCANDO..."; setTimeout(() => { btn.textContent = "🎥 REVER CLÍMAX"; }, 1400); }
 };
 
 // ==================== GERENCIADOR DE ARTES ====================
@@ -2916,6 +2991,8 @@ document.getElementById("btnContinue").onclick = () => startAct(state.actIdx);
 document.getElementById("btnAudio").onclick = () => {
   state.audio = !state.audio;
   document.getElementById("btnAudio").textContent = state.audio ? "🔊 ÁUDIO: ON" : "🔇 ÁUDIO: OFF";
+  if (rainGain) rainGain.gain.value = state.audio ? 0.018 : 0.0;
+  if (state.audio) ensureAudio();
   saveGame();
 };
 
@@ -2931,7 +3008,7 @@ document.getElementById("btnInstallPwa").onclick = async () => {
 };
 
 if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=727").then(r => r.update()).catch(() => {}));
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=728").then(r => r.update()).catch(() => {}));
 }
 
 loadSave();
