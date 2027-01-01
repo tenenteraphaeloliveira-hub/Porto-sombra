@@ -88,7 +88,7 @@
     #titleScreen {
       justify-content: space-between; padding: 28px 20px 24px;
       background-color: #060a14;
-      background-image: url('./assets/capa.jpg?v=718');
+      background-image: url('./assets/capa.jpg?v=719');
       background-size: cover;
       background-position: center;
       background-repeat: no-repeat;
@@ -287,17 +287,39 @@
     }
     .keypad { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
 
-    /* ENDING SCREEN */
-    #endingScreen { background: #04060b; overflow-y: auto; padding: 18px; gap: 14px; }
+    /* ENDING SCREEN (EXPANDED v7.19) */
+    #endingScreen { background: #04060b; overflow-y: auto; padding: 18px; gap: 12px; }
     .ending-art-wrap {
       position: relative; width: 100%; aspect-ratio: 16/9; border-radius: 10px;
       overflow: hidden; border: 1px solid var(--border); background: #090d16;
     }
     #endingCanvas { width: 100%; height: 100%; display: block; }
+    .ending-stage-bar {
+      display: flex; gap: 6px;
+    }
+    .ending-stage-pill {
+      flex: 1; text-align: center; font-size: 10px; font-weight: 800; letter-spacing: 1px;
+      padding: 5px 6px; border-radius: 5px; border: 1px solid rgba(255,255,255,0.14);
+      color: var(--muted); background: rgba(255,255,255,0.03);
+    }
+    .ending-stage-pill.active { color: var(--cyan); border-color: var(--cyan); background: rgba(0,229,255,0.14); }
     .ending-card {
       background: var(--panel); border: 1px solid var(--border);
-      border-radius: 10px; padding: 16px; line-height: 1.55; font-size: 14px;
+      border-radius: 10px; padding: 15px; line-height: 1.58; font-size: 13.5px;
     }
+    .ending-epilogue {
+      background: rgba(12, 18, 32, 0.9); border-left: 3px solid var(--amber);
+      border-radius: 8px; padding: 12px 14px; font-size: 12.5px; line-height: 1.5; color: #dbeafe;
+    }
+    .ending-dossier {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+    }
+    .dossier-stat {
+      background: rgba(255,255,255,0.04); border: 1px solid rgba(0,229,255,0.2);
+      border-radius: 8px; padding: 10px 8px; text-align: center;
+    }
+    .dossier-stat b { display: block; font-size: 16px; color: var(--cyan); }
+    .dossier-stat span { font-size: 10px; color: var(--muted); letter-spacing: 1px; }
 
     /* MODALS */
     .modal-bg {
@@ -348,7 +370,7 @@
   <section id="titleScreen" class="screen active">
     <div class="title-overlay"></div>
     <div class="title-top">
-      <span class="badge">PMM // ARQUIVO CONFIDENCIAL v7.18</span>
+      <span class="badge">PMM // ARQUIVO CONFIDENCIAL v7.19</span>
       <h1 class="game-title">PORTO SOMBRA</h1>
       <div class="game-sub">CAP. DANTE VALENTE • OPERAÇÃO TECH-NOIR</div>
       <div class="endings-bar">
@@ -519,14 +541,28 @@
     <button class="btn btn-red" onclick="showEnding('vigilante')">🔥 DESTRUIR SERVIDORES E SUMIR COM HELENA (FINAL VIGILANTE)</button>
   </section>
 
-  <!-- 7. TELA DE FINAL -->
+  <!-- 7. TELA DE FINAL EXPANDIDA -->
   <section id="endingScreen" class="screen">
-    <span id="endingBadge" class="badge">DESFECHO CONQUISTADO</span>
-    <h2 id="endingTitle" style="margin:4px 0 0;">FINAL</h2>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+      <span id="endingBadge" class="badge">DESFECHO CONQUISTADO</span>
+      <button id="btnReplayEnding" class="btn btn-ghost btn-sm">🎥 REVER CLÍMAX</button>
+    </div>
+    <h2 id="endingTitle" style="margin:2px 0 0;">FINAL</h2>
+    <div class="ending-stage-bar">
+      <span id="endStage1" class="ending-stage-pill active">1. CONFRONTO</span>
+      <span id="endStage2" class="ending-stage-pill">2. EPÍLOGO</span>
+      <span id="endStage3" class="ending-stage-pill">3. DOSSIÊ</span>
+    </div>
     <div class="ending-art-wrap">
       <canvas id="endingCanvas" width="640" height="360"></canvas>
     </div>
     <div id="endingText" class="ending-card"></div>
+    <div id="endingEpilogue" class="ending-epilogue"></div>
+    <div class="ending-dossier">
+      <div class="dossier-stat"><b id="statClues">0</b><span>PISTAS ATO</span></div>
+      <div class="dossier-stat"><b id="statEndings">0/3</b><span>FINAIS</span></div>
+      <div class="dossier-stat"><b id="statDrone">OFF</b><span>OVERIDE</span></div>
+    </div>
     <button class="btn btn-primary" onclick="goTitle()">🏠 VOLTAR AO MENU INICIAL</button>
   </section>
 
@@ -543,7 +579,7 @@
 </div>
 
 <script>
-const VER = "?v=718";
+const VER = "?v=719";
 const PROLOGUE = [
   { tag: "CENA 1 / 4 — A CIDADE", text: "PORTO SOMBRA, 22h47. A chuva nunca lava essa cidade — só esconde os rastros de quem manda nela." },
   { tag: "CENA 2 / 4 — O MOTIVO", text: "Há 48 horas, minha esposa — Dra. Helena Valente, engenheira-chefe da Aegis NeuroTech — recusou entregar ao governo o protocolo que bloqueia invasões neurais." },
@@ -629,15 +665,21 @@ const ACTS = [
 const ENDINGS = {
   justica: {
     badge: "FINAL 1 / 3 — LEI E ORDEM", title: "⚖️ FINAL JUSTIÇA", assetKey: "final_justica",
-    text: "Você aciona o Módulo de Transmissão Pública. Em minutos, todas as viaturas de Porto Sombra recebem as provas da Operação Sombra Zero. Sob a chuva do amanhecer, o Cel. Ferro e Arthur Vance saem algemados enquanto você abraça Helena em segurança."
+    climax: "RÁDIO PMM: 'Todas as unidades, cerco confirmado no bunker!' Sirenes fecham o perímetro. Cel. Ferro tenta sacar, mas é algemado sob os holofotes. Arthur Vance exige advogados; Helena aperta sua mão no rádio: 'Acabou, Dante.'",
+    text: "Você aciona o Módulo de Transmissão Pública. Em minutos, todas as viaturas de Porto Sombra recebem as provas da Operação Sombra Zero. Sob a chuva do amanhecer, o Cel. Ferro e Arthur Vance saem algemados enquanto você abraça Helena em segurança.",
+    epilogue: "30 DIAS DEPOIS: A Corregedoria abre devassa total na Secretaria. Helena lidera um conselho de ética neural e o nome do Capitão Dante Valente volta a estampar os murais da corporação."
   },
   vigilante: {
     badge: "FINAL 2 / 3 — JUSTIÇA PRÓPRIA", title: "🔥 FINAL VIGILANTE", assetKey: "final_vigilante",
-    text: "Você puxa a alavanca física e incendeia os servidores do bunker, apagando o protocolo neural para sempre. Sem distintivo e sem olhar para trás, você e Helena desaparecem na névoa neon de Porto Sombra."
+    climax: "ALARME TÉRMICO: Servidores em 0%... ignição concluída. A porta blindada cede enquanto a fumaça toma o bunker. Sem esperar reforços, você puxa Helena pela chuva até a saída de emergência.",
+    text: "Você puxa a alavanca física e incendeia os servidores do bunker, apagando o protocolo neural para sempre. Sem distintivo e sem olhar para trás, você e Helena desaparecem na névoa neon de Porto Sombra.",
+    epilogue: "30 DIAS DEPOIS: Os arquivos nunca vieram a público, mas o protocolo morreu nas cinzas. Em algum litoral fora do radar, um ex-capitão observa o mar sem temer câmeras."
   },
   sombrio: {
     badge: "FINAL 3 / 3 — COLAPSO", title: "👁️ FINAL SOMBRIO", assetKey: "final_sombrio",
-    text: "Sem provas suficientes para derrubá-los, o upload atinge 100%. Você consegue resgatar Helena e fugir de lancha pela baía tempestuosa, mas atrás de vocês Porto Sombra acende sob holofotes vermelhos e drones de vigilância total."
+    climax: "UPLOAD: 100% CONCLUÍDO. Luzes carmesim varrem o bunker e drones de patrulha bloqueiam o cais. Você resgata Helena no limite, mas a cidade inteira já está sob vigilância algorítmica.",
+    text: "Sem provas suficientes para derrubá-los, o upload atinge 100%. Você consegue resgatar Helena e fugir de lancha pela baía tempestuosa, mas atrás de vocês Porto Sombra acende sob holofotes vermelhos e drones de vigilância total.",
+    epilogue: "30 DIAS DEPOIS: Porto Sombra vive sob toque de recolher silencioso. A resistência opera em frequências mortas — e Dante sabe que a segunda fase da guerra acabou de começar."
   }
 };
 
@@ -1534,11 +1576,7 @@ function drawScene(t = 0) {
   const act = ACTS[state.actIdx];
   sceneCtx.clearRect(0, 0, w, h);
 
-  // Auto-pan apenas se segurar colado nas extremidades (0.05 / 0.95)
-  if (isDraggingScene) {
-    if (lantern.x < 0.05) camX = Math.max(0, camX - 0.008);
-    else if (lantern.x > 0.95) camX = Math.min(1, camX + 0.008);
-  }
+  // Mapa travado durante o clique/lanterna; rolagem apenas por arraste explícito ou setas/barra
 
   // Desenha o cenário panorâmico deslocado por offsetX
   sceneCtx.save();
@@ -1629,11 +1667,15 @@ function getPointerXY(e) {
 
 let lastTouchX = 0, lastTouchY = 0;
 
+let sceneSwipeMode = false, dragStartY = 0;
+
 function onSceneStart(e) {
   const { px, py, rect } = getPointerXY(e);
   isDraggingScene = true;
   pointerMoved = false;
+  sceneSwipeMode = false;
   dragStartX = px;
+  dragStartY = py;
   lastTouchX = px;
   lastTouchY = py;
   dragStartCam = camX;
@@ -1645,19 +1687,28 @@ function onSceneMove(e) {
   if (!isDraggingScene) return;
   const { px, py, rect } = getPointerXY(e);
   const dx = px - dragStartX;
-  if (Math.abs(dx) > 6) pointerMoved = true;
+  const dy = py - dragStartY;
+  if (Math.hypot(dx, dy) > 8) pointerMoved = true;
   lastTouchX = px;
   lastTouchY = py;
 
-  // Arrastar move APENAS a lanterna (o mapa não arrasta junto)
+  // Move APENAS a lanterna; clique/toque curto nunca arrasta o mapa
   lantern.x = Math.max(0, Math.min(1, px / rect.width));
   lantern.y = Math.max(0, Math.min(1, py / rect.height));
+  if (sceneSwipeMode && Math.abs(dx) > 12) {
+    const { maxOffset } = getWorldDims();
+    if (maxOffset > 0) {
+      camX = Math.max(0, Math.min(1, dragStartCam - (dx / maxOffset) * 1.15));
+    }
+  }
 }
 
 function onSceneEnd(e) {
   if (!isDraggingScene) return;
+  const wasSwipe = sceneSwipeMode;
+  const totalDx = lastTouchX - dragStartX;
   isDraggingScene = false;
-  if (pointerMoved) return;
+  sceneSwipeMode = false;
 
   let px = lastTouchX, py = lastTouchY;
   if (e && ((e.changedTouches && e.changedTouches.length > 0) || typeof e.clientX === "number")) {
@@ -1667,7 +1718,7 @@ function onSceneEnd(e) {
   const { w, h, worldW, offsetX } = getWorldDims();
   const barW = Math.min(180, w * 0.5), barX = (w - barW) / 2, barY = h - 12;
 
-  // Toque direto nas setas ◀ / ▶ para rolar o mapa sem mover a lanterna
+  // Rolagem explícita: setas laterais ou barra inferior
   if (px < 44 && py > h * 0.35 && py < h * 0.65) {
     camX = Math.max(0, camX - 0.25);
     playBeep(520, 0.05, "sine", 0.05);
@@ -1678,12 +1729,14 @@ function onSceneEnd(e) {
     playBeep(520, 0.05, "sine", 0.05);
     return;
   }
-  // Toque na barra panorâmica inferior para pular direto para a posição
   if (py >= barY - 16 && py <= barY + 20 && px >= barX - 10 && px <= barX + barW + 10) {
     camX = Math.max(0, Math.min(1, (px - barX) / barW));
     playBeep(580, 0.05, "sine", 0.05);
     return;
   }
+
+  // Se foi arraste para mover lanterna ou clique fora de pista, NUNCA desloca camX
+  if (pointerMoved || wasSwipe || Math.abs(totalDx) > 8) return;
 
   const act = ACTS[state.actIdx];
   for (let c of act.clues) {
@@ -2051,24 +2104,106 @@ function useDroneOverride() {
 function finishMiniGame() { stopTimers(); openActTransition(3); }
 
 // ==================== FINAIS ====================
-function showEnding(key) {
-  stopTimers();
-  state.endings[key] = true; state.actIdx = 0; state.found = []; saveGame();
-  const e = ENDINGS[key];
-  document.getElementById("endingBadge").textContent = e.badge;
-  document.getElementById("endingTitle").textContent = e.title;
-  document.getElementById("endingText").textContent = e.text;
-  showScreen("endingScreen");
+let endingAnimId = null, lastEndingKey = "justica", lastFoundCount = 0;
 
-  const c = document.getElementById("endingCanvas"), ctx = c.getContext("2d");
-  ctx.clearRect(0, 0, c.width, c.height);
-  if (assets[e.assetKey]) ctx.drawImage(assets[e.assetKey], 0, 0, c.width, c.height);
-  else {
-    ctx.fillStyle = "#080d1a"; ctx.fillRect(0, 0, c.width, c.height);
-    ctx.fillStyle = "#00e5ff"; ctx.font = "bold 20px monospace";
-    ctx.fillText(e.title, 24, 180);
+function playEndingAudio(key) {
+  if (key === "justica") {
+    playBeep(523, 0.16, "triangle", 0.08);
+    setTimeout(() => playBeep(659, 0.18, "triangle", 0.08), 160);
+    setTimeout(() => playBeep(784, 0.28, "triangle", 0.09), 340);
+  } else if (key === "vigilante") {
+    playBeep(190, 0.24, "sawtooth", 0.09);
+    setTimeout(() => playBeep(130, 0.32, "sawtooth", 0.09), 220);
+  } else {
+    playBeep(440, 0.14, "square", 0.06);
+    setTimeout(() => playBeep(311, 0.26, "sawtooth", 0.08), 180);
   }
 }
+
+function animateEndingCanvas(key) {
+  if (endingAnimId) cancelAnimationFrame(endingAnimId);
+  const c = document.getElementById("endingCanvas"), ctx = c.getContext("2d");
+  const e = ENDINGS[key];
+  let frame = 0;
+  const particles = Array.from({ length: 36 }, () => ({
+    x: Math.random() * c.width, y: Math.random() * c.height,
+    vy: key === "vigilante" ? -(1.2 + Math.random() * 2.4) : (2.2 + Math.random() * 3.0),
+    vx: key === "vigilante" ? (Math.random() - 0.5) * 1.2 : -0.6
+  }));
+
+  function step() {
+    frame++;
+    ctx.clearRect(0, 0, c.width, c.height);
+    if (assets[e.assetKey]) {
+      const zoom = 1 + Math.sin(frame * 0.015) * 0.025;
+      ctx.save();
+      ctx.translate(c.width / 2, c.height / 2);
+      ctx.scale(zoom, zoom);
+      ctx.drawImage(assets[e.assetKey], -c.width / 2, -c.height / 2, c.width, c.height);
+      ctx.restore();
+    } else {
+      ctx.fillStyle = "#080d1a"; ctx.fillRect(0, 0, c.width, c.height);
+    }
+
+    if (key === "justica") {
+      const pulse = 0.10 + Math.abs(Math.sin(frame * 0.08)) * 0.14;
+      ctx.fillStyle = frame % 30 < 15 ? `rgba(0,229,255,${pulse})` : `rgba(255,42,85,${pulse * 0.6})`;
+      ctx.fillRect(0, 0, c.width, c.height);
+    } else if (key === "vigilante") {
+      ctx.fillStyle = "rgba(255,110,20,0.12)"; ctx.fillRect(0, 0, c.width, c.height);
+    } else {
+      ctx.fillStyle = `rgba(255,42,85,${0.08 + Math.abs(Math.cos(frame * 0.09)) * 0.14})`;
+      ctx.fillRect(0, 0, c.width, c.height);
+    }
+
+    ctx.strokeStyle = key === "vigilante" ? "rgba(255,180,60,0.55)" : "rgba(0,229,255,0.32)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    for (let p of particles) {
+      p.y += p.vy; p.x += p.vx;
+      if (p.y < 0) { p.y = c.height; p.x = Math.random() * c.width; }
+      if (p.y > c.height) { p.y = 0; p.x = Math.random() * c.width; }
+      ctx.moveTo(p.x, p.y); ctx.lineTo(p.x + p.vx * 3, p.y + p.vy * 4);
+    }
+    ctx.stroke();
+    endingAnimId = requestAnimationFrame(step);
+  }
+  step();
+}
+
+function showEnding(key) {
+  stopTimers();
+  lastEndingKey = key;
+  lastFoundCount = state.found.length;
+  state.endings[key] = true; state.actIdx = 0; state.found = []; saveGame();
+  const e = ENDINGS[key];
+
+  document.getElementById("endingBadge").textContent = e.badge;
+  document.getElementById("endingTitle").textContent = e.title;
+  document.getElementById("endingText").textContent = e.climax + " — " + e.text;
+  document.getElementById("endingEpilogue").textContent = e.epilogue;
+
+  const unlocked = Object.keys(state.endings || {}).filter(k => state.endings[k]).length;
+  document.getElementById("statClues").textContent = String(lastFoundCount);
+  document.getElementById("statEndings").textContent = `${unlocked}/3`;
+  document.getElementById("statDrone").textContent = state.droneCode ? "ATIVO" : "OFF";
+
+  ["endStage1", "endStage2", "endStage3"].forEach((id, idx) => {
+    const el = document.getElementById(id);
+    el.classList.toggle("active", idx === 0);
+  });
+  setTimeout(() => { document.getElementById("endStage2")?.classList.add("active"); }, 700);
+  setTimeout(() => { document.getElementById("endStage3")?.classList.add("active"); }, 1400);
+
+  showScreen("endingScreen");
+  playEndingAudio(key);
+  animateEndingCanvas(key);
+}
+
+document.getElementById("btnReplayEnding").onclick = () => {
+  playEndingAudio(lastEndingKey);
+  animateEndingCanvas(lastEndingKey);
+};
 
 // ==================== GERENCIADOR DE ARTES ====================
 document.getElementById("btnAssets").onclick = () => {
@@ -2118,7 +2253,7 @@ document.getElementById("btnInstallPwa").onclick = async () => {
 };
 
 if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=718").then(r => r.update()).catch(() => {}));
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=719").then(r => r.update()).catch(() => {}));
 }
 
 loadSave();
