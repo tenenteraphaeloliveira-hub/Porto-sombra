@@ -1,4 +1,4 @@
-const CACHE_NAME = 'porto-sombra-v7-1-pwa';
+const CACHE_NAME = 'porto-sombra-v7-2-pwa';
 
 const CORE_ASSETS = [
   './',
@@ -10,10 +10,6 @@ const CORE_ASSETS = [
 
 const OPTIONAL_ASSETS = [
   './assets/capa.jpg',
-  './assets/ato1.jpg',
-  './assets/ato2.jpg',
-  './assets/ato3.jpg',
-  './assets/ato4.jpg',
   './assets/final_justica.jpg',
   './assets/final_vigilante.jpg',
   './assets/final_sombrio.jpg'
@@ -41,17 +37,14 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   event.respondWith(
-    caches.match(event.request).then((cached) => {
-      return (
-        cached ||
-        fetch(event.request).then((response) => {
-          if (response && response.status === 200 && response.type === 'basic') {
-            const clone = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
-          }
-          return response;
-        })
-      );
-    })
+    fetch(event.request)
+      .then((response) => {
+        if (response && response.status === 200 && response.type === 'basic') {
+          const clone = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+        }
+        return response;
+      })
+      .catch(() => caches.match(event.request))
   );
 });
