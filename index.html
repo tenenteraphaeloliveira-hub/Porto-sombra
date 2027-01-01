@@ -88,7 +88,7 @@
     #titleScreen {
       justify-content: space-between; padding: 28px 20px 24px;
       background-color: #060a14;
-      background-image: url('./assets/capa.jpg?v=716');
+      background-image: url('./assets/capa.jpg?v=717');
       background-size: cover;
       background-position: center;
       background-repeat: no-repeat;
@@ -244,13 +244,17 @@
     .accusation-flash.show { display: flex; animation: slam 0.45s ease-out; }
     @keyframes slam { 0% { transform: scale(1.45); opacity: 0; } 60% { transform: scale(0.96); opacity: 1; } 100% { transform: scale(1); opacity: 0.92; } }
 
-    /* ACT TRANSITION SCREEN */
-    #transitionScreen { justify-content: flex-end; padding: 20px; background: #03050a; }
+    /* ACT TRANSITION SCREEN (GTA V STYLE) */
+    #transitionScreen { justify-content: space-between; padding: 18px 18px 22px; background: #020409; }
     #transitionCanvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; }
+    .trans-hud-top {
+      position: relative; z-index: 6; display: flex; justify-content: space-between; align-items: center;
+      gap: 8px;
+    }
     .trans-box {
-      position: relative; z-index: 6; background: rgba(7, 11, 22, 0.93);
-      border: 1px solid var(--amber); border-radius: 10px; padding: 18px;
-      backdrop-filter: blur(10px); box-shadow: 0 12px 34px rgba(0,0,0,0.85);
+      position: relative; z-index: 6; background: rgba(5, 9, 18, 0.90);
+      border: 1px solid var(--amber); border-radius: 10px; padding: 16px;
+      backdrop-filter: blur(10px); box-shadow: 0 14px 36px rgba(0,0,0,0.9);
     }
     .trans-kicker { font-size: 11px; color: var(--amber); letter-spacing: 2px; font-weight: 800; margin-bottom: 6px; }
     .trans-title { font-size: 20px; font-weight: 900; color: #fff; margin: 0 0 8px; letter-spacing: 1px; }
@@ -355,7 +359,7 @@
   <section id="titleScreen" class="screen active">
     <div class="title-overlay"></div>
     <div class="title-top">
-      <span class="badge">PMM // ARQUIVO CONFIDENCIAL v7.16</span>
+      <span class="badge">PMM // ARQUIVO CONFIDENCIAL v7.17</span>
       <h1 class="game-title">PORTO SOMBRA</h1>
       <div class="game-sub">CAP. DANTE VALENTE • OPERAÇÃO TECH-NOIR</div>
       <div class="endings-bar">
@@ -414,8 +418,11 @@
   <!-- 3B. TRANSIÇÃO NARRATIVA ENTRE ATOS (ESTILO GTA V) -->
   <section id="transitionScreen" class="screen">
     <canvas id="transitionCanvas"></canvas>
+    <div class="trans-hud-top">
+      <span id="gtaCoords" class="badge" style="color:var(--cyan);border-color:var(--cyan);">SAT-LINK // PORTO SOMBRA</span>
+      <button id="btnReplayZoom" class="btn btn-ghost btn-sm">🎥 REVER ZOOM</button>
+    </div>
     <div id="gtaOverlay" class="gta-overlay">
-      <div id="gtaCoords" class="gta-coords">LAT 23.5505° S • LON 46.6333° W</div>
       <div id="gtaLoc" class="gta-loc">DOCA 09</div>
       <div class="gta-bar"></div>
     </div>
@@ -541,7 +548,7 @@
 </div>
 
 <script>
-const VER = "?v=716";
+const VER = "?v=717";
 const PROLOGUE = [
   { tag: "CENA 1 / 4 — A CIDADE", text: "PORTO SOMBRA, 22h47. A chuva nunca lava essa cidade — só esconde os rastros de quem manda nela." },
   { tag: "CENA 2 / 4 — O MOTIVO", text: "Há 48 horas, minha esposa — Dra. Helena Valente, engenheira-chefe da Aegis NeuroTech — recusou entregar ao governo o protocolo que bloqueia invasões neurais." },
@@ -752,7 +759,22 @@ const ACT_TRANSITIONS = {
   }
 };
 
-let pendingActIdx = 0, transTypeTimer = null;
+let pendingActIdx = 0, transTypeTimer = null, transStartFrame = 0;
+
+function playGtaZoomAnim() {
+  transStartFrame = animFrame;
+  const gta = document.getElementById("gtaOverlay");
+  if (gta) {
+    gta.style.display = "flex";
+    gta.classList.remove("active");
+    void gta.offsetWidth;
+    gta.classList.add("active");
+    setTimeout(() => { if (gta) gta.style.display = "none"; }, 1250);
+  }
+  playBeep(240, 0.12, "sawtooth", 0.05);
+  setTimeout(() => playBeep(520, 0.14, "triangle", 0.05), 220);
+}
+
 function drawTransitionArt(assetKey, t = 0) {
   const c = document.getElementById("transitionCanvas");
   if (!c) return;
@@ -760,23 +782,57 @@ function drawTransitionArt(assetKey, t = 0) {
     c.width = c.offsetWidth; c.height = c.offsetHeight;
   }
   const ctx = c.getContext("2d"), w = c.width, h = c.height;
-  ctx.fillStyle = "#04070e"; ctx.fillRect(0, 0, w, h);
+  const elapsed = Math.max(0, t - transStartFrame);
+  // Curva GTA V: zoom out (0..35f) -> sweep lateral -> zoom in no alvo (35..95f)
+  const p = Math.min(1, elapsed / 95);
+  const ease = 1 - Math.pow(1 - p, 3);
+  const zoom = p < 0.35 ? (1.0 + (p / 0.35) * 1.45) : (2.45 - ((p - 0.35) / 0.65) * 1.45);
+  const panOffset = (1 - ease) * w * 0.28 * (pendingActIdx % 2 === 0 ? -1 : 1);
+
+  ctx.fillStyle = "#03060d"; ctx.fillRect(0, 0, w, h);
+
   const img = assets[assetKey];
   if (img) {
+    ctx.save();
+    ctx.translate(w / 2 + panOffset, h / 2);
+    ctx.scale(zoom, zoom);
     const scale = Math.max(w / img.width, h / img.height);
     const iw = img.width * scale, ih = img.height * scale;
-    ctx.drawImage(img, (w - iw) / 2, (h - ih) / 2, iw, ih);
+    ctx.drawImage(img, -iw / 2, -ih / 2, iw, ih);
+    ctx.restore();
   }
+
+  // Grade de satélite durante o zoom alto
+  if (p < 0.85) {
+    const alpha = (1 - p / 0.85) * 0.42;
+    ctx.strokeStyle = `rgba(0, 229, 255, ${alpha.toFixed(3)})`;
+    ctx.lineWidth = 1;
+    const step = 44;
+    for (let x = 0; x < w; x += step) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+    for (let y = 0; y < h; y += step) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+  }
+
+  // Mira central de aquisição de alvo
+  const rx = w * 0.5, ry = h * 0.42, rr = 34 + (1 - ease) * 48;
+  ctx.strokeStyle = p > 0.78 ? "rgba(0, 230, 118, 0.85)" : "rgba(255, 179, 0, 0.75)";
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(rx, ry, rr, 0, Math.PI * 2); ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(rx - rr - 10, ry); ctx.lineTo(rx - rr + 8, ry);
+  ctx.moveTo(rx + rr - 8, ry); ctx.lineTo(rx + rr + 10, ry);
+  ctx.moveTo(rx, ry - rr - 10); ctx.lineTo(rx, ry - rr + 8);
+  ctx.moveTo(rx, ry + rr - 8); ctx.lineTo(rx, ry + rr + 10);
+  ctx.stroke();
+
   const grad = ctx.createLinearGradient(0, 0, 0, h);
-  grad.addColorStop(0, "rgba(4,7,14,0.35)");
-  grad.addColorStop(0.55, "rgba(4,7,14,0.72)");
+  grad.addColorStop(0, "rgba(4,7,14,0.45)");
+  grad.addColorStop(0.52, "rgba(4,7,14,0.58)");
   grad.addColorStop(1, "rgba(3,5,10,0.96)");
   ctx.fillStyle = grad; ctx.fillRect(0, 0, w, h);
 
-  // Linha de varredura tática
-  const sy = (t * 3) % h;
-  ctx.fillStyle = "rgba(0,229,255,0.08)";
-  ctx.fillRect(0, sy, w, 18);
+  const sy = (t * 3.5) % h;
+  ctx.fillStyle = "rgba(0,229,255,0.09)";
+  ctx.fillRect(0, sy, w, 16);
 }
 
 function openActTransition(nextIdx) {
@@ -789,15 +845,13 @@ function openActTransition(nextIdx) {
   document.getElementById("transKicker").textContent = info.kicker;
   document.getElementById("transTitle").textContent = info.title;
   document.getElementById("transObjective").textContent = info.objective;
-  document.getElementById("gtaCoords").textContent = info.gtaCoords || "ZOOM SATÉLITE";
+  document.getElementById("gtaCoords").textContent = info.gtaCoords || "SAT-LINK // PORTO SOMBRA";
   document.getElementById("gtaLoc").textContent = info.gtaLoc || info.title;
   const storyEl = document.getElementById("transStory");
   storyEl.textContent = "";
   showScreen("transitionScreen");
-  const gta = document.getElementById("gtaOverlay");
-  if (gta) { gta.classList.remove("active"); void gta.offsetWidth; gta.classList.add("active"); }
-  playBeep(310, 0.14, "sawtooth", 0.05);
-  drawTransitionArt(info.assetKey, 0);
+  playGtaZoomAnim();
+  drawTransitionArt(info.assetKey, animFrame);
 
   let i = 0;
   transTypeTimer = setInterval(() => {
@@ -809,6 +863,9 @@ function openActTransition(nextIdx) {
 document.getElementById("btnEnterAct").onclick = () => {
   clearInterval(transTypeTimer);
   startAct(pendingActIdx);
+};
+document.getElementById("btnReplayZoom").onclick = () => {
+  playGtaZoomAnim();
 };
 
 function mainLoop() {
@@ -1959,7 +2016,7 @@ document.getElementById("btnInstallPwa").onclick = async () => {
 };
 
 if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=716").then(r => r.update()).catch(() => {}));
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=717").then(r => r.update()).catch(() => {}));
 }
 
 loadSave();
