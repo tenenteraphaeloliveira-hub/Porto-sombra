@@ -88,7 +88,7 @@
     #titleScreen {
       justify-content: space-between; padding: 28px 20px 24px;
       background-color: #060a14;
-      background-image: url('./assets/capa.jpg?v=721');
+      background-image: url('./assets/capa.jpg?v=722');
       background-size: cover;
       background-position: center;
       background-repeat: no-repeat;
@@ -287,7 +287,7 @@
     }
     .keypad { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
 
-    /* ENDING SCREEN (EXPANDED v7.21) */
+    /* ENDING SCREEN (EXPANDED v7.22) */
     #endingScreen { background: #04060b; overflow-y: auto; padding: 18px; gap: 12px; }
     .ending-art-wrap {
       position: relative; width: 100%; aspect-ratio: 16/9; border-radius: 10px;
@@ -436,7 +436,7 @@
   <section id="titleScreen" class="screen active">
     <div class="title-overlay"></div>
     <div class="title-top">
-      <span class="badge">PMM // ARQUIVO CONFIDENCIAL v7.21</span>
+      <span class="badge">PMM // ARQUIVO CONFIDENCIAL v7.22</span>
       <h1 class="game-title">PORTO SOMBRA</h1>
       <div class="game-sub">CAP. DANTE VALENTE • OPERAÇÃO TECH-NOIR</div>
       <div class="endings-bar">
@@ -501,12 +501,19 @@
       <button id="btnReplayZoom" class="btn btn-ghost btn-sm">🎥 REVER ROTA</button>
     </div>
     <div id="transStoryBox" class="trans-box">
-      <div id="transKicker" class="trans-kicker">DESDOBRAMENTO DA OPERAÇÃO</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;">
+        <div id="transKicker" class="trans-kicker" style="margin:0;">DESDOBRAMENTO DA OPERAÇÃO</div>
+        <span id="transPageCounter" style="font-size:11px;color:var(--cyan);font-weight:800;">PÁG 1 / 4</span>
+      </div>
       <h2 id="transTitle" class="trans-title">RUMO AO PRÓXIMO ATO</h2>
       <div id="transStory" class="trans-story"></div>
-      <div class="trans-footer">
-        <span id="transObjective" style="font-size:11px;color:var(--cyan);">OBJETIVO: INVESTIGAR</span>
-        <button id="btnStartMapSwoop" class="btn btn-amber btn-sm">🗺️ RASTREAR NO MAPA ▶</button>
+      <div class="trans-footer" style="flex-wrap:wrap;">
+        <span id="transObjective" style="font-size:11px;color:var(--cyan);width:100%;">OBJETIVO: INVESTIGAR</span>
+        <div style="display:flex;gap:8px;width:100%;">
+          <button id="btnPrevTransPage" class="btn btn-ghost btn-sm" style="flex:1;">◀ ANTERIOR</button>
+          <button id="btnNextTransPage" class="btn btn-primary btn-sm" style="flex:1;">PRÓXIMA ▶</button>
+          <button id="btnStartMapSwoop" class="btn btn-amber btn-sm" style="flex:1.2;display:none;">🗺️ RASTREAR NO MAPA ▶</button>
+        </div>
       </div>
     </div>
     <div id="gtaMapBanner" class="gta-map-banner">
@@ -646,7 +653,7 @@
 </div>
 
 <script>
-const VER = "?v=721";
+const VER = "?v=722";
 const PROLOGUE = [
   { tag: "CENA 1 / 4 — A CIDADE", text: "PORTO SOMBRA, 22h47. A chuva nunca lava essa cidade — só esconde os rastros de quem manda nela." },
   { tag: "CENA 2 / 4 — O MOTIVO", text: "Há 48 horas, minha esposa — Dra. Helena Valente, engenheira-chefe da Aegis NeuroTech — recusou entregar ao governo o protocolo que bloqueia invasões neurais." },
@@ -835,8 +842,8 @@ function activeScreenId() {
 
 const ACT_TRANSITIONS = {
   1: {
-    kicker: "ATO 1 CONCLUÍDO → ATO 2",
-    title: "O RASTRO LEVA AO CAIS",
+    kicker: "INTERLÚDIO 1 • ATO 1 → ATO 2",
+    title: "O SILÊNCIO DO 84º ANDAR",
     gtaCoords: "23.541° S • 46.621° W // PORTO SOMBRA",
     gtaLoc: "DOCA 09 — GALPÃO PORTUÁRIO",
     fromPt: { x: 0.72, y: 0.24, label: "TORRE AEGIS (84º)" },
@@ -844,11 +851,16 @@ const ACT_TRANSITIONS = {
     distText: "3.8 km",
     assetKey: "ato2",
     objective: "OBJETIVO: RASTREAR O MV LEVIATÃ NA DOCA 09",
-    story: "O Capitão Dante cruzou as contradições de Clara e encaixou as peças: o crachá temporário e o log das câmeras apontam direto para o porto. Ele entendeu que Helena não ficou na Torre Aegis — foi retirada às pressas para a Doca 09. Com o visor ligado sob chuva forte, Dante desce até os contêineres para confirmar a rota."
+    pages: [
+      "PÁG 1 — A QUEBRA DO ÁLIBI: Clara não quebrou sozinha. O cancelamento das 22h foi só o verniz; a senha mestre do cofre veio de um terminal que já tinha permissão de comando antes do sequestro.",
+      "PÁG 2 — A VOZ NO FONE: Dante ouve o áudio residual do interfone da sala: Helena não entrou em pânico — ela tentou corromper um bloco de memória antes de ser apagada.",
+      "PÁG 3 — A ASSINATURA DO PORTO: O crachá da Doca 09 tem marca de prensa recente e óleo marítimo. Alguém usou a estrutura do cais como corredor cego para tirar uma refém de alto valor sem passar por blitz.",
+      "PÁG 4 — DESCIDA NA CHUVA: Dante desce pelo elevador de serviço com o visor em modo térmico. Se Helena foi levada para a Doca 09, a primeira pessoa a saber o destino final dela é quem controla os sinais do porto."
+    ]
   },
   2: {
-    kicker: "ATO 2 CONCLUÍDO → ATO 3",
-    title: "EMBARQUE NO CARGUEIRO",
+    kicker: "INTERLÚDIO 2 • ATO 2 → ATO 3",
+    title: "MARÉ DE FERRO E CÓDIGO",
     gtaCoords: "23.518° S • 46.588° W // BAÍA NORTE",
     gtaLoc: "MV LEVIATÃ — ALTO-MAR",
     fromPt: { x: 0.28, y: 0.68, label: "DOCA 09" },
@@ -856,11 +868,16 @@ const ACT_TRANSITIONS = {
     distText: "6.4 km",
     assetKey: "ato3",
     objective: "OBJETIVO: INVADIR A PONTE DO MV LEVIATÃ",
-    story: "Sob a pressão do interrogatório, o mapa náutico e o recibo de combustível fecharam o cerco: a lancha partiu do Cais 09 rumo ao cargueiro MV Leviatã em alto-mar. Dante compreendeu que o protocolo neural está sendo transmitido de lá. Ele salta para o convés sabendo que cada minuto custa a vida de Helena."
+    pages: [
+      "PÁG 1 — A ANATOMIA DA REDE: Nádia 'Sinal' não era só técnica de doca — ela era o elo entre o tráfego portuário e os repetidores da Aegis. Cada lancha que sai da Doca 09 passa por um ponto cego que o comando finge não ver.",
+      "PÁG 2 — A ROTA DO LEVIATÃ: A carta náutica e o abastecimento das 21h10 entregam o plano: o MV Leviatã não é um cargueiro comum, é uma estação flutuante de retransmissão.",
+      "PÁG 3 — O PESO DO DISTINTIVO: No deck molhado, Dante lembra da última conversa com Helena sobre soberania neural — ela sabia que, se o protocolo vazasse para o mar, viraria arma de controle em massa.",
+      "PÁG 4 — ABORDAGEM: A chuva bate no casco metálico enquanto o radar marca o pulso do servidor a bordo. Dante engatilha, fecha o canal de emergência e sobe para a ponte."
+    ]
   },
   3: {
-    kicker: "ATO 3 CONCLUÍDO → ATO 4",
-    title: "O VERDADEIRO ARQUITETO",
+    kicker: "INTERLÚDIO 3 • ATO 3 → ATO 4",
+    title: "O PREÇO DA SOBRECARGA",
     gtaCoords: "23.574° S • 46.652° W // SUBSOLO -40m",
     gtaLoc: "BUNKER DO ARQUITETO",
     fromPt: { x: 0.78, y: 0.34, label: "MV LEVIATÃ" },
@@ -868,11 +885,16 @@ const ACT_TRANSITIONS = {
     distText: "9.1 km",
     assetKey: "ato4",
     objective: "OBJETIVO: DESMASCARAR O BUNKER",
-    story: "Após conter a sobrecarga neural a bordo, o contrato mercenário revelou a verdade amarga: Espectro era só a linha de frente. O Capitão entendeu que Helena foi transferida para o bunker subterrâneo onde o comando da operação tenta concluir o upload. Agora é tudo ou nada."
+    pages: [
+      "PÁG 1 — A FALSA CABEÇA: Espectro caiu, mas o contrato não tinha o nome do mandante — só um código de compensação ligado à Secretaria e à cúpula da Aegis.",
+      "PÁG 2 — O QUE SOBROU DO PROTOCOLO: O estabilizador segurou a mente de Helena por um fio, mas o pacote principal já tinha sido roteado para baixo da cidade. A missão deixou de ser resgate e virou contenção.",
+      "PÁG 3 — TRAIÇÃO DE FARDA: Dante revê mentalmente os arquivos antigos da corporação: ordens arquivadas, promoções relâmpago e o nome do Coronel Ferro em notas que nunca deveriam existir.",
+      "PÁG 4 — ÚLTIMA DESCIDA: Com o bunker localizado a -40m, o Capitão entende que não há retorno limpo depois dessa porta: ou ele expõe o sistema inteiro à luz do dia, ou queima tudo antes que o upload termine."
+    ]
   }
 };
 
-let pendingActIdx = 0, transTypeTimer = null, transMode = "story", transStartFrame = 0;
+let pendingActIdx = 0, transPageIdx = 0, transTypeTimer = null, transMode = "story", transStartFrame = 0;
 
 function drawGtaMap(ctx, w, h, info, elapsed) {
   // Fundo de mapa tático/satélite de Porto Sombra
@@ -998,10 +1020,46 @@ function startGtaMapSwoop() {
   setTimeout(() => playBeep(620, 0.16, "triangle", 0.06), 450);
 }
 
+function renderTransitionPage() {
+  const info = ACT_TRANSITIONS[pendingActIdx];
+  if (!info) return;
+  const pages = info.pages || [info.story || ""];
+  const total = pages.length;
+  transPageIdx = Math.max(0, Math.min(total - 1, transPageIdx));
+  const text = pages[transPageIdx];
+
+  document.getElementById("transKicker").textContent = info.kicker;
+  document.getElementById("transTitle").textContent = info.title;
+  document.getElementById("transObjective").textContent = info.objective;
+  document.getElementById("transPageCounter").textContent = `PÁG ${transPageIdx + 1} / ${total}`;
+
+  const btnPrev = document.getElementById("btnPrevTransPage");
+  const btnNext = document.getElementById("btnNextTransPage");
+  const btnMap = document.getElementById("btnStartMapSwoop");
+  btnPrev.disabled = transPageIdx === 0;
+  if (transPageIdx < total - 1) {
+    btnNext.style.display = "flex";
+    btnMap.style.display = "none";
+  } else {
+    btnNext.style.display = "none";
+    btnMap.style.display = "flex";
+  }
+
+  const storyEl = document.getElementById("transStory");
+  storyEl.textContent = "";
+  let i = 0;
+  clearInterval(transTypeTimer);
+  transTypeTimer = setInterval(() => {
+    storyEl.textContent += text[i++];
+    if (i >= text.length) clearInterval(transTypeTimer);
+  }, 15);
+}
+
 function openActTransition(nextIdx) {
   stopTimers();
   clearInterval(transTypeTimer);
   pendingActIdx = nextIdx;
+  transPageIdx = 0;
   const info = ACT_TRANSITIONS[nextIdx];
   if (!info) { startAct(nextIdx); return; }
 
@@ -1010,25 +1068,22 @@ function openActTransition(nextIdx) {
   document.getElementById("transHudTop").style.display = "none";
   document.getElementById("gtaMapBanner").style.display = "none";
 
-  document.getElementById("transKicker").textContent = info.kicker;
-  document.getElementById("transTitle").textContent = info.title;
-  document.getElementById("transObjective").textContent = info.objective;
-  const storyEl = document.getElementById("transStory");
-  storyEl.textContent = "";
   showScreen("transitionScreen");
   drawTransitionArt(info.assetKey, animFrame);
-
-  let i = 0;
-  transTypeTimer = setInterval(() => {
-    storyEl.textContent += info.story[i++];
-    if (i >= info.story.length) clearInterval(transTypeTimer);
-  }, 18);
+  renderTransitionPage();
 }
+
+document.getElementById("btnPrevTransPage").onclick = () => {
+  transPageIdx--;
+  renderTransitionPage();
+};
+document.getElementById("btnNextTransPage").onclick = () => {
+  transPageIdx++;
+  renderTransitionPage();
+};
 
 document.getElementById("btnStartMapSwoop").onclick = () => {
   clearInterval(transTypeTimer);
-  const info = ACT_TRANSITIONS[pendingActIdx];
-  if (info) document.getElementById("transStory").textContent = info.story;
   startGtaMapSwoop();
 };
 
@@ -1868,7 +1923,8 @@ function renderNotebookModal() {
   const tabsHtml = `
     <div class="notebook-tabs">
       <button class="notebook-tab ${notebookFilter === 'act' ? 'active' : ''}" onclick="notebookFilter='act';renderNotebookModal();">ATO ATUAL (${state.found.length}/${act.clues.length})</button>
-      <button class="notebook-tab ${notebookFilter === 'all' ? 'active' : ''}" onclick="notebookFilter='all';renderNotebookModal();">TODAS AS FICHAS</button>
+      <button class="notebook-tab ${notebookFilter === 'all' ? 'active' : ''}" onclick="notebookFilter='all';renderNotebookModal();">FICHAS</button>
+      <button class="notebook-tab ${notebookFilter === 'diary' ? 'active' : ''}" onclick="notebookFilter='diary';renderNotebookModal();">DIÁRIO</button>
     </div>
   `;
   let bodyItems = "";
@@ -1878,6 +1934,12 @@ function renderNotebookModal() {
       return ok
         ? `<div class="clue-item"><b>${c.name}<span class="clue-tag">COLETADA</span></b>${c.desc}</div>`
         : `<div class="clue-item locked"><b>${c.name}<span class="clue-tag pending">PENDENTE</span></b>Varra a cena com a lanterna para registrar este indício.</div>`;
+    }).join("");
+  } else if (notebookFilter === "diary") {
+    bodyItems = [1, 2, 3].map(k => {
+      const t = ACT_TRANSITIONS[k];
+      const unlocked = state.actIdx >= k;
+      return `<div class="clue-item ${unlocked ? '' : 'locked'}"><b>${t.kicker} — ${t.title}</b>${unlocked ? t.pages.join("<br><br>") : "Registro bloqueado até a conclusão do ato anterior."}</div>`;
     }).join("");
   } else {
     bodyItems = ACTS.map(a => {
@@ -2378,7 +2440,7 @@ document.getElementById("btnInstallPwa").onclick = async () => {
 };
 
 if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=721").then(r => r.update()).catch(() => {}));
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=722").then(r => r.update()).catch(() => {}));
 }
 
 loadSave();
