@@ -88,7 +88,7 @@
     #titleScreen {
       justify-content: space-between; padding: 28px 20px 24px;
       background-color: #060a14;
-      background-image: url('./assets/capa.jpg?v=711');
+      background-image: url('./assets/capa.jpg?v=714');
       background-size: cover;
       background-position: center;
       background-repeat: no-repeat;
@@ -198,6 +198,52 @@
       padding: 8px; background: rgba(0,0,0,0.5); border: 1px solid var(--border); border-radius: 8px;
     }
 
+
+    .suspect-meta {
+      position: absolute; top: 10px; right: 12px; z-index: 4;
+      display: flex; flex-direction: column; align-items: flex-end; gap: 4px;
+    }
+    .stress-bar-wrap {
+      width: 112px; height: 7px; background: rgba(255,255,255,0.12);
+      border-radius: 4px; overflow: hidden; border: 1px solid rgba(255,255,255,0.2);
+    }
+    .stress-bar-fill {
+      height: 100%; width: 35%; background: linear-gradient(90deg, var(--green), var(--amber), var(--red));
+      transition: width 0.35s ease;
+    }
+    .suspect-state-tag {
+      font-size: 10px; font-weight: 800; letter-spacing: 1px;
+      padding: 2px 7px; border-radius: 4px; background: rgba(4,8,16,0.82);
+      border: 1px solid var(--border); color: var(--cyan);
+    }
+    .speaker-row {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 11px; color: var(--amber); letter-spacing: 1px; margin-bottom: 6px; font-weight: 800;
+    }
+    .dossier-strip {
+      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px;
+    }
+    .dossier-chip {
+      flex: 0 0 auto; font-size: 11px; padding: 5px 9px; border-radius: 5px;
+      background: rgba(0,229,255,0.08); border: 1px solid rgba(0,229,255,0.28);
+      color: var(--text); cursor: pointer;
+    }
+    .dossier-chip.active { border-color: var(--amber); color: var(--amber); background: rgba(255,179,0,0.14); }
+    .evidence-card-btn {
+      text-align: left; justify-content: flex-start; flex-direction: column;
+      align-items: flex-start; gap: 3px; padding: 10px 12px;
+    }
+    .evidence-card-btn small { color: var(--muted); font-weight: 400; text-transform: none; letter-spacing: 0; font-size: 11px; }
+    .accusation-flash {
+      position: absolute; inset: 0; z-index: 6; pointer-events: none;
+      display: none; align-items: center; justify-content: center;
+      background: radial-gradient(circle, rgba(255,42,85,0.32), rgba(0,0,0,0.15));
+      font-size: 24px; font-weight: 900; letter-spacing: 4px; color: #fff;
+      text-shadow: 0 0 22px var(--red);
+    }
+    .accusation-flash.show { display: flex; animation: slam 0.45s ease-out; }
+    @keyframes slam { 0% { transform: scale(1.45); opacity: 0; } 60% { transform: scale(0.96); opacity: 1; } 100% { transform: scale(1); opacity: 0.92; } }
+
     /* MINIGAME (ACT 3) */
     #miniScreen { padding: 20px; justify-content: space-between; background: radial-gradient(circle at top, #1b060e, #05070c); }
     .bar-track {
@@ -275,7 +321,7 @@
   <section id="titleScreen" class="screen active">
     <div class="title-overlay"></div>
     <div class="title-top">
-      <span class="badge">PMM // ARQUIVO CONFIDENCIAL v7.11</span>
+      <span class="badge">PMM // ARQUIVO CONFIDENCIAL v7.14</span>
       <h1 class="game-title">PORTO SOMBRA</h1>
       <div class="game-sub">CAP. DANTE VALENTE • OPERAÇÃO TECH-NOIR</div>
       <div class="endings-bar">
@@ -345,16 +391,31 @@
     </div>
     <div class="suspect-stage">
       <canvas id="suspectCanvas"></canvas>
+      <div id="accusationFlash" class="accusation-flash">⚡ OBJEÇÃO!</div>
+      <div class="suspect-meta">
+        <span id="suspectStateTag" class="suspect-state-tag">CALMO</span>
+        <div class="stress-bar-wrap"><div id="stressBarFill" class="stress-bar-fill"></div></div>
+      </div>
     </div>
     <div class="dialog-area">
       <div>
-        <div id="statementCard" class="statement-card"></div>
+        <div id="dossierStrip" class="dossier-strip"></div>
+        <div class="statement-card" style="margin-top:8px;">
+          <div class="speaker-row">
+            <span id="speakerLabel">DEPOIMENTO</span>
+            <span id="pressureLabel" style="color:var(--cyan);">PRESSÃO: 0</span>
+          </div>
+          <div id="statementCard"></div>
+        </div>
         <div id="feedbackBox" class="feedback-box" style="margin-top:10px;"></div>
       </div>
       <div id="evidencePicker" class="evidence-picker"></div>
       <div id="interrogBtns" class="interrog-btns">
-        <button class="btn btn-amber" onclick="handleAnswer('doubt')">🤨 DUVIDAR</button>
-        <button class="btn btn-red" onclick="openEvidencePicker()">⚡ ACUSAR MENTIRA (PROVA)</button>
+        <button class="btn btn-ghost btn-sm" onclick="handleAnswer('press')">🎙️ PRESSIONAR (SEM QUEBRAR)</button>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-amber" style="flex:1;" onclick="handleAnswer('doubt')">🤨 DUVIDAR</button>
+          <button class="btn btn-red" style="flex:1;" onclick="openEvidencePicker()">⚡ ACUSAR MENTIRA</button>
+        </div>
       </div>
       <button id="btnNextQ" class="btn btn-primary" style="display:none;" onclick="nextQuestion()">PRÓXIMA PERGUNTA ▶</button>
     </div>
@@ -427,7 +488,7 @@
 </div>
 
 <script>
-const VER = "?v=711";
+const VER = "?v=714";
 const PROLOGUE = [
   { tag: "CENA 1 / 4 — A CIDADE", text: "PORTO SOMBRA, 22h47. A chuva nunca lava essa cidade — só esconde os rastros de quem manda nela." },
   { tag: "CENA 2 / 4 — O MOTIVO", text: "Há 48 horas, minha esposa — Dra. Helena Valente, engenheira-chefe da Aegis NeuroTech — recusou entregar ao governo o protocolo que bloqueia invasões neurais." },
@@ -439,11 +500,11 @@ const ACTS = [
   {
     id: 1, name: "ATO 1 — 84º ANDAR (TORRE AEGIS)", assetKey: "ato1", time: 150, suspect: "Clara Mendes (Assistente)", susType: "clara", susColor: "#00e5ff", askCount: 3,
     clues: [
-      { id: "c1_term", name: "Terminal Holográfico", x: 0.31, y: 0.63, desc: "Registro mostra que a reunião das 22h foi cancelada às 18h30 por Clara." },
-      { id: "c1_cofre", name: "Cofre Biométrico", x: 0.85, y: 0.50, desc: "Aberto às 20h14 com a senha mestre administrativa — sem uso de biometria." },
-      { id: "c1_vidro", name: "Vidro Trincado", x: 0.44, y: 0.35, desc: "Estilhaços concentrados do lado externo: impacto feito de DENTRO para fora." },
-      { id: "c1_cafe", name: "Caneca de Café", x: 0.22, y: 0.66, desc: "Resíduo químico detectado: sedativo de ação rápida (Midazolam sintético)." },
-      { id: "c1_cracha", name: "Crachá Doca 09", x: 0.48, y: 0.90, desc: "Cartão temporário da zona portuária encontrado atrás da mesa." }
+      { id: "c1_term", name: "Terminal Holográfico", x: 0.29, y: 0.62, desc: "Registro mostra que a reunião das 22h foi cancelada às 18h30 por Clara." },
+      { id: "c1_cofre", name: "Cofre Biométrico", x: 0.87, y: 0.52, desc: "Aberto às 20h14 com a senha mestre administrativa — sem uso de biometria." },
+      { id: "c1_vidro", name: "Vidro Trincado", x: 0.42, y: 0.35, desc: "Estilhaços concentrados do lado externo: impacto feito de DENTRO para fora." },
+      { id: "c1_cafe", name: "Caneca de Café", x: 0.19, y: 0.63, desc: "Resíduo químico detectado: sedativo de ação rápida (Midazolam sintético)." },
+      { id: "c1_cracha", name: "Crachá Doca 09", x: 0.46, y: 0.92, desc: "Cartão temporário da zona portuária encontrado atrás da mesa." }
     ],
     questions: [
       { q: "Saí às 20h, Helena tinha reunião fechada às 22h...", type: "lie", proof: "c1_term", bpm: 112 },
@@ -1185,9 +1246,17 @@ function drawReticle(ctx, x, y, label, found, t) {
   ctx.restore();
 }
 
+function getImgWorldW(w, h, act) {
+  const img = assets[act.assetKey];
+  if (img && img.width && img.height) {
+    return Math.max(w, Math.round((h / img.height) * img.width));
+  }
+  return Math.max(Math.round(h * 1.9), Math.round(w * 2.4));
+}
 function getWorldDims() {
   const w = sceneCanvas.width || 360, h = sceneCanvas.height || 520;
-  const worldW = Math.max(Math.round(h * 1.9), Math.round(w * 2.4));
+  const act = ACTS[state.actIdx];
+  const worldW = getImgWorldW(w, h, act);
   const maxOffset = Math.max(0, worldW - w);
   const offsetX = Math.round(camX * maxOffset);
   return { w, h, worldW, maxOffset, offsetX };
@@ -1211,9 +1280,13 @@ function drawScene(t = 0) {
 
   const img = assets[act.assetKey];
   if (img) {
-    const scale = Math.max(worldW / img.width, h / img.height);
-    const iw = img.width * scale, ih = img.height * scale;
-    sceneCtx.drawImage(img, (worldW - iw) / 2, (h - ih) / 2, iw, ih);
+    // Fit vertically to height and scroll horizontally across wide panoramic art
+    const scale = h / img.height;
+    const iw = img.width * scale;
+    const ih = h;
+    const effWorldW = Math.max(w, iw);
+    const ix = (effWorldW - iw) / 2;
+    sceneCtx.drawImage(img, ix, 0, iw, ih);
   } else {
     if (act.id === 1) drawAct1Scene(sceneCtx, worldW, h, t);
     else if (act.id === 2) drawAct2Scene(sceneCtx, worldW, h, t);
@@ -1365,6 +1438,7 @@ function onSceneEnd(e) {
 sceneCanvas.addEventListener("touchstart", onSceneStart, { passive: true });
 sceneCanvas.addEventListener("touchmove", onSceneMove, { passive: true });
 sceneCanvas.addEventListener("touchend", onSceneEnd, { passive: true });
+sceneCanvas.addEventListener("touchcancel", () => { isDraggingScene = false; pointerMoved = false; }, { passive: true });
 sceneCanvas.addEventListener("mousedown", onSceneStart);
 sceneCanvas.addEventListener("mousemove", onSceneMove);
 window.addEventListener("mouseup", (e) => { if (isDraggingScene) onSceneEnd(e); });
@@ -1395,8 +1469,9 @@ function closeModal() {
 
 document.getElementById("btnGoInterrog").onclick = () => startInterrogation();
 
-// ==================== INTERROGATÓRIO NOIR ====================
-let curQuestions = [], qIdx = 0, qHits = 0;
+// ==================== INTERROGATÓRIO NOIR AVANÇADO ====================
+let curQuestions = [], qIdx = 0, qHits = 0, stressLevel = 35, pressCount = 0, wasPressed = false, qTypeTimer = null;
+
 function drawSuspectPortrait(act, stressed, t = 0) {
   const c = document.getElementById("suspectCanvas");
   if (c.width !== c.offsetWidth || c.height !== c.offsetHeight) {
@@ -1404,84 +1479,115 @@ function drawSuspectPortrait(act, stressed, t = 0) {
   }
   const ctx = c.getContext("2d"), w = c.width, h = c.height;
   const breath = Math.sin(t * 0.06) * 2.5;
-  const jitter = stressed ? (Math.sin(t * 0.9) * 1.2) : 0;
+  const jitter = (stressed || stressLevel > 70) ? (Math.sin(t * 1.1) * 1.6) : 0;
 
-  // Luz de sala de interrogatório
   const bg = ctx.createRadialGradient(w/2, h*0.15, 10, w/2, h*0.5, w*0.65);
-  bg.addColorStop(0, stressed ? "rgba(255,42,85,0.30)" : "rgba(0,229,255,0.22)");
+  bg.addColorStop(0, (stressed || stressLevel > 70) ? "rgba(255,42,85,0.34)" : "rgba(0,229,255,0.22)");
   bg.addColorStop(1, "#050811");
   ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
 
-  // Grade biométrica de fundo
   ctx.strokeStyle = "rgba(0,229,255,0.06)";
   for (let gx = 0; gx < w; gx += 24) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke(); }
 
   const cx = w / 2 + jitter, cy = h * 0.44 + breath;
 
-  // Ombros / Casaco
   ctx.fillStyle = "#0e1626";
   ctx.beginPath(); ctx.ellipse(cx, h + 12, 74, 72, 0, Math.PI, 0); ctx.fill();
-  ctx.strokeStyle = stressed ? "#ff2a55" : act.susColor; ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.strokeStyle = (stressed || stressLevel > 70) ? "#ff2a55" : act.susColor; ctx.lineWidth = 1.6; ctx.stroke();
 
-  // Gola tática / blazer
   ctx.fillStyle = "#17253d";
   ctx.beginPath(); ctx.moveTo(cx - 26, h * 0.65 + breath); ctx.lineTo(cx, h * 0.86 + breath); ctx.lineTo(cx + 26, h * 0.65 + breath); ctx.closePath(); ctx.fill();
 
-  // Cabeça
   ctx.fillStyle = "#111b2e";
   ctx.beginPath(); ctx.ellipse(cx, cy, 30, 36, 0, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = stressed ? "rgba(255,42,85,0.75)" : "rgba(0,229,255,0.65)"; ctx.stroke();
+  ctx.strokeStyle = (stressed || stressLevel > 70) ? "rgba(255,42,85,0.85)" : "rgba(0,229,255,0.65)"; ctx.stroke();
 
-  // Detalhes por suspeito
   if (act.susType === "clara") {
     ctx.strokeStyle = "#00e5ff"; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.arc(cx, cy - 4, 34, Math.PI * 0.9, Math.PI * 2.1); ctx.stroke();
     ctx.fillStyle = "#00e5ff"; ctx.fillRect(cx - 15, cy - 4, 10, 3); ctx.fillRect(cx + 5, cy - 4, 10, 3);
   } else if (act.susType === "nadia") {
-    // Óculos cyber
     ctx.fillStyle = "#ffb300"; ctx.fillRect(cx - 22, cy - 8, 44, 10);
     ctx.fillStyle = "#090e1a"; ctx.fillRect(cx - 3, cy - 8, 6, 10);
   } else if (act.susType === "espectro") {
-    // Máscara tática e visor vermelho
     ctx.fillStyle = "#ff2a55"; ctx.shadowColor = "#ff2a55"; ctx.shadowBlur = 10;
     ctx.fillRect(cx - 20, cy - 6, 40, 7); ctx.shadowBlur = 0;
     ctx.fillStyle = "#090d16"; ctx.fillRect(cx - 16, cy + 8, 32, 20);
   } else {
-    // Quepe militar do Coronel
     ctx.fillStyle = "#1c2436"; ctx.fillRect(cx - 34, cy - 36, 68, 14);
     ctx.fillStyle = "#ffb300"; ctx.fillRect(cx - 6, cy - 32, 12, 6);
     ctx.fillStyle = "#ff5252"; ctx.fillRect(cx - 15, cy - 4, 10, 3); ctx.fillRect(cx + 5, cy - 4, 10, 3);
   }
 
-  // HUD Lateral
   ctx.font = "bold 10px monospace";
-  ctx.fillStyle = stressed ? "#ff2a55" : "#00e676";
-  ctx.fillText(stressed ? "⚠ PICOS DE ESTRESSE" : "● PULSO ESTÁVEL", 12, 20);
+  ctx.fillStyle = (stressed || stressLevel > 70) ? "#ff2a55" : "#00e676";
+  ctx.fillText(stressLevel >= 75 ? "⚠ LIMIAR DE RUPTURA" : (stressed ? "⚠ PICOS DE ESTRESSE" : "● PULSO ESTÁVEL"), 12, 20);
   ctx.fillStyle = "rgba(230,241,255,0.55)";
-  ctx.fillText("SCANNER VOCAL: ON", 12, 34);
+  ctx.fillText("ESTRESSE: " + Math.round(stressLevel) + "%", 12, 34);
+}
+
+function updateStressUI() {
+  const fill = document.getElementById("stressBarFill");
+  const tag = document.getElementById("suspectStateTag");
+  if (!fill || !tag) return;
+  fill.style.width = Math.max(8, Math.min(100, stressLevel)) + "%";
+  if (stressLevel >= 75) { tag.textContent = "QUEBRANDO"; tag.style.color = "#ff5c7c"; tag.style.borderColor = "#ff2a55"; }
+  else if (stressLevel >= 50) { tag.textContent = "TENSÃO ALTA"; tag.style.color = "#ffc947"; tag.style.borderColor = "#ffb300"; }
+  else { tag.textContent = "CONTIDO"; tag.style.color = "#00e5ff"; tag.style.borderColor = "var(--border)"; }
+  document.getElementById("pressureLabel").textContent = "PRESSÃO: " + pressCount;
+}
+
+function typeStatement(text) {
+  const el = document.getElementById("statementCard");
+  clearInterval(qTypeTimer);
+  el.textContent = "";
+  let i = 0;
+  qTypeTimer = setInterval(() => {
+    el.textContent += text[i++];
+    if (i >= text.length) clearInterval(qTypeTimer);
+  }, 16);
+}
+
+function renderDossierStrip() {
+  const act = ACTS[state.actIdx];
+  const strip = document.getElementById("dossierStrip");
+  const collected = act.clues.filter(c => state.found.includes(c.id));
+  if (!collected.length) {
+    strip.innerHTML = `<span style="font-size:11px;color:var(--muted);">Sem provas coletadas neste ato.</span>`;
+    return;
+  }
+  strip.innerHTML = collected.map(c =>
+    `<button class="dossier-chip" onclick="openClueModal(ACTS[state.actIdx].clues.find(x=>x.id==='${c.id}'))">📎 ${c.name}</button>`
+  ).join("");
 }
 
 function startInterrogation() {
   clearInterval(investTimer);
   const act = ACTS[state.actIdx];
   curQuestions = [...act.questions].sort(() => Math.random() - 0.5).slice(0, act.askCount);
-  qIdx = 0; qHits = 0;
+  qIdx = 0; qHits = 0; stressLevel = 35; pressCount = 0;
   document.getElementById("susName").textContent = act.suspect;
   showScreen("interrogScreen");
+  renderDossierStrip();
   renderQuestion();
 }
 
 function renderQuestion() {
+  const act = ACTS[state.actIdx];
   const q = curQuestions[qIdx];
+  wasPressed = false;
   document.getElementById("susProgress").textContent = `PERGUNTA ${qIdx + 1} / ${curQuestions.length} • ACERTOS: ${qHits}`;
-  document.getElementById("statementCard").textContent = `"${q.q}"`;
+  document.getElementById("speakerLabel").textContent = act.suspect.toUpperCase();
+  typeStatement(`"${q.q}"`);
   document.getElementById("feedbackBox").style.display = "none";
   document.getElementById("evidencePicker").style.display = "none";
   document.getElementById("interrogBtns").style.display = "flex";
   document.getElementById("btnNextQ").style.display = "none";
+  const curBpm = q.bpm + (pressCount * 4);
   const bpmEl = document.getElementById("bpmVal");
-  bpmEl.textContent = q.bpm + " BPM";
-  bpmEl.className = "bpm-val" + (q.bpm >= 110 ? " high" : "");
+  bpmEl.textContent = curBpm + " BPM";
+  bpmEl.className = "bpm-val" + (curBpm >= 110 ? " high" : "");
+  updateStressUI();
 }
 
 function drawEcg(high, t = 0) {
@@ -1489,12 +1595,12 @@ function drawEcg(high, t = 0) {
   ctx.clearRect(0, 0, c.width, c.height);
   ctx.strokeStyle = high ? "#ff2a55" : "#00e676";
   ctx.lineWidth = 1.8; ctx.beginPath();
-  const speed = high ? 2.4 : 1.3;
+  const speed = high ? 2.6 : 1.3;
   for (let x = 0; x < c.width; x++) {
     const phase = ((x + t * speed) % 40);
     let y = 14;
-    if (phase > 16 && phase < 20) y = 4;
-    else if (phase >= 20 && phase < 24) y = 24;
+    if (phase > 16 && phase < 20) y = 3;
+    else if (phase >= 20 && phase < 24) y = 25;
     else if (phase >= 24 && phase < 28) y = 10;
     if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
   }
@@ -1505,29 +1611,72 @@ function openEvidencePicker() {
   const act = ACTS[state.actIdx];
   const picker = document.getElementById("evidencePicker");
   const collected = act.clues.filter(c => state.found.includes(c.id));
+  if (!collected.length) {
+    picker.innerHTML = `<div style="font-size:12px;color:var(--muted);">Nenhuma prova coletada — use PRESSIONAR ou DUVIDAR.</div>`;
+    picker.style.display = "flex";
+    return;
+  }
   picker.innerHTML = collected.map(c =>
-    `<button class="btn btn-ghost btn-sm" onclick="handleAnswer('lie','${c.id}')">📎 ${c.name}</button>`
+    `<button class="btn btn-ghost btn-sm evidence-card-btn" onclick="handleAnswer('lie','${c.id}')"><span>📎 ${c.name}</span><small>${c.desc}</small></button>`
   ).join("");
   picker.style.display = "flex";
 }
 
+function triggerObjectionFlash(txt = "⚡ OBJEÇÃO!") {
+  const fl = document.getElementById("accusationFlash");
+  fl.textContent = txt;
+  fl.classList.remove("show");
+  void fl.offsetWidth;
+  fl.classList.add("show");
+  setTimeout(() => fl.classList.remove("show"), 520);
+}
+
 function handleAnswer(choice, proofId = null) {
+  const act = ACTS[state.actIdx];
   const q = curQuestions[qIdx];
+  const fb = document.getElementById("feedbackBox");
+
+  if (choice === "press") {
+    pressCount++;
+    wasPressed = true;
+    stressLevel = Math.min(100, stressLevel + 18);
+    updateStressUI();
+    playBeep(520, 0.08, "square", 0.06);
+    fb.style.display = "block";
+    fb.className = "feedback-box ok";
+    const clueProof = q.proof ? act.clues.find(c => c.id === q.proof) : null;
+    fb.textContent = clueProof
+      ? `🎙️ PRESSÃO APLICADA: O suspeito hesitou ao falar disso — verifique o dossiê (${clueProof.name}) ou acuse.`
+      : "🎙️ PRESSÃO APLICADA: A resposta soa defensiva e sem base factual. Considere DUVIDAR.";
+    return;
+  }
+
+  if (choice === "lie") triggerObjectionFlash("⚡ OBJEÇÃO!");
+  const bonus = wasPressed ? 1 : 0;
   const ok = (choice === "doubt" && q.type === "doubt") ||
              (choice === "lie" && (proofId === q.proof || (q.altProof && proofId === q.altProof)));
-  const fb = document.getElementById("feedbackBox");
+
   fb.style.display = "block";
   document.getElementById("evidencePicker").style.display = "none";
   document.getElementById("interrogBtns").style.display = "none";
   document.getElementById("btnNextQ").style.display = "flex";
 
   if (ok) {
-    qHits++; fb.className = "feedback-box ok";
-    fb.textContent = "✔ CONTRADIÇÃO CONFIRMADA! O suspeito recuou sob pressão.";
+    qHits++;
+    stressLevel = Math.min(100, stressLevel + 20 + bonus * 5);
+    updateStressUI();
+    fb.className = "feedback-box ok";
+    const proofObj = proofId ? act.clues.find(c => c.id === proofId) : null;
+    fb.textContent = proofObj
+      ? `✔ CONTRADIÇÃO ESMAGADA! ${proofObj.name} desmontou a versão do suspeito.`
+      : "✔ LEITURA CORRETA! Você identificou a falha na fala sem forçar uma prova.";
     playBeep(780, 0.14, "triangle", 0.1); vibrate(45);
   } else {
+    stressLevel = Math.max(15, stressLevel - 8);
+    updateStressUI();
     fb.className = "feedback-box err";
-    fb.textContent = "✖ ARGUMENTO FRACO. O suspeito manteve a versão.";
+    const expected = q.type === "doubt" ? "DUVIDAR" : `PROVA (${(act.clues.find(c=>c.id===q.proof)||{}).name || "evidência"})`;
+    fb.textContent = `✖ OBJEÇÃO REBATIDA. O suspeito manteve a narrativa — o ponto fraco aqui era ${expected}.`;
     playBeep(180, 0.22, "sawtooth", 0.1); vibrate([60, 40, 60]);
   }
 }
@@ -1664,7 +1813,7 @@ document.getElementById("btnInstallPwa").onclick = async () => {
 };
 
 if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=711").then(r => r.update()).catch(() => {}));
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=714").then(r => r.update()).catch(() => {}));
 }
 
 loadSave();
