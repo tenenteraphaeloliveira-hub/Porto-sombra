@@ -88,7 +88,7 @@
     #titleScreen {
       justify-content: space-between; padding: 28px 20px 24px;
       background-color: #060a14;
-      background-image: url('./assets/capa.jpg?v=74');
+      background-image: url('./assets/capa.jpg?v=75');
       background-size: cover;
       background-position: center;
       background-repeat: no-repeat;
@@ -275,7 +275,7 @@
   <section id="titleScreen" class="screen active">
     <div class="title-overlay"></div>
     <div class="title-top">
-      <span class="badge">PMM // ARQUIVO CONFIDENCIAL v7.4</span>
+      <span class="badge">PMM // ARQUIVO CONFIDENCIAL v7.5</span>
       <h1 class="game-title">PORTO SOMBRA</h1>
       <div class="game-sub">CAP. DANTE VALENTE • OPERAÇÃO TECH-NOIR</div>
       <div class="endings-bar">
@@ -323,7 +323,7 @@
     <div id="radioToast" class="radio-toast"></div>
     <div class="scene-wrap" id="sceneWrap">
       <canvas id="sceneCanvas"></canvas>
-      <div class="hint-bar">🔦 Arraste a lanterna tática • Toque nas evidências detectadas</div>
+      <div class="hint-bar">🔦 Arraste para mover a lanterna e explorar esquerda/direita • Toque nas pistas</div>
     </div>
     <div class="hud-bottom">
       <button id="btnNotebook" class="btn btn-ghost">📓 CADERNETA</button>
@@ -427,7 +427,7 @@
 </div>
 
 <script>
-const VER = "?v=74";
+const VER = "?v=75";
 const PROLOGUE = [
   { tag: "CENA 1 / 4 — A CIDADE", text: "PORTO SOMBRA, 22h47. A chuva nunca lava essa cidade — só esconde os rastros de quem manda nela." },
   { tag: "CENA 2 / 4 — O MOTIVO", text: "Há 48 horas, minha esposa — Dra. Helena Valente, engenheira-chefe da Aegis NeuroTech — recusou entregar ao governo o protocolo que bloqueia invasões neurais." },
@@ -787,7 +787,9 @@ document.getElementById("btnSkipPrologue").onclick = () => { clearInterval(proTi
 
 // ==================== INVESTIGAÇÃO — CENÁRIOS TECH-NOIR DETALHADOS ====================
 let investTimer = null, timeLeft = 150, timerPaused = false;
-let lantern = { x: 0.5, y: 0.5 };
+let lantern = { x: 0.5, y: 0.5 }; camX = 0.5; // screen normalized (0..1)
+let camX = 0.5; // panoramic camera horizontal position (0..1)
+let isDraggingScene = false, dragStartX = 0, dragStartCam = 0.5, pointerMoved = false;
 const sceneCanvas = document.getElementById("sceneCanvas");
 const sceneCtx = sceneCanvas.getContext("2d");
 
@@ -798,7 +800,7 @@ function startAct(idx) {
   state.actIdx = idx; state.found = []; saveGame();
   const act = ACTS[idx];
   timeLeft = act.time; timerPaused = false;
-  lantern = { x: 0.5, y: 0.5 };
+  lantern = { x: 0.5, y: 0.5 }; camX = 0.5;
   document.getElementById("hudAct").textContent = act.name;
   document.getElementById("btnGoInterrog").disabled = true;
   updateInvestHud();
@@ -1182,42 +1184,84 @@ function drawReticle(ctx, x, y, label, found, t) {
   ctx.restore();
 }
 
+function getWorldDims() {
+  const w = sceneCanvas.width || 360, h = sceneCanvas.height || 520;
+  const worldW = Math.max(Math.round(h * 1.9), Math.round(w * 2.4));
+  const maxOffset = Math.max(0, worldW - w);
+  const offsetX = Math.round(camX * maxOffset);
+  return { w, h, worldW, maxOffset, offsetX };
+}
+
 function drawScene(t = 0) {
-  const w = sceneCanvas.width, h = sceneCanvas.height;
+  const { w, h, worldW, maxOffset, offsetX } = getWorldDims();
   if (!w || !h) return;
   const act = ACTS[state.actIdx];
   sceneCtx.clearRect(0, 0, w, h);
 
-  const img = assets[act.assetKey];
-  if (img) {
-    const scale = Math.max(w / img.width, h / img.height);
-    const iw = img.width * scale, ih = img.height * scale;
-    sceneCtx.drawImage(img, (w - iw) / 2, (h - ih) / 2, iw, ih);
-  } else {
-    if (act.id === 1) drawAct1Scene(sceneCtx, w, h, t);
-    else if (act.id === 2) drawAct2Scene(sceneCtx, w, h, t);
-    else if (act.id === 3) drawAct3Scene(sceneCtx, w, h, t);
-    else drawAct4Scene(sceneCtx, w, h, t);
+  // Auto-pan suave quando a lanterna encosta nas bordas esquerda/direita durante arraste
+  if (isDraggingScene) {
+    if (lantern.x < 0.18) camX = Math.max(0, camX - 0.012);
+    else if (lantern.x > 0.82) camX = Math.min(1, camX + 0.012);
   }
 
-  // Máscara suave da Lanterna Tática (ambiente continua visível, foco fica super iluminado)
+  // Desenha o cenário panorâmico deslocado por offsetX
+  sceneCtx.save();
+  sceneCtx.translate(-offsetX, 0);
+
+  const img = assets[act.assetKey];
+  if (img) {
+    const scale = Math.max(worldW / img.width, h / img.height);
+    const iw = img.width * scale, ih = img.height * scale;
+    sceneCtx.drawImage(img, (worldW - iw) / 2, (h - ih) / 2, iw, ih);
+  } else {
+    if (act.id === 1) drawAct1Scene(sceneCtx, worldW, h, t);
+    else if (act.id === 2) drawAct2Scene(sceneCtx, worldW, h, t);
+    else if (act.id === 3) drawAct3Scene(sceneCtx, worldW, h, t);
+    else drawAct4Scene(sceneCtx, worldW, h, t);
+  }
+  sceneCtx.restore();
+
+  // Máscara ESCURA REAL da Lanterna Tática (97% preto fora do facho)
   const lx = lantern.x * w, ly = lantern.y * h;
-  const rad = sceneCtx.createRadialGradient(lx, ly, 45, lx, ly, 195);
-  rad.addColorStop(0, "rgba(0, 229, 255, 0.06)");
-  rad.addColorStop(0.55, "rgba(0, 0, 0, 0.12)");
-  rad.addColorStop(1, "rgba(2, 4, 10, 0.68)");
+  const rad = sceneCtx.createRadialGradient(lx, ly, 26, lx, ly, 145);
+  rad.addColorStop(0, "rgba(0, 229, 255, 0.08)");
+  rad.addColorStop(0.45, "rgba(0, 0, 0, 0.18)");
+  rad.addColorStop(0.82, "rgba(2, 4, 9, 0.90)");
+  rad.addColorStop(1, "rgba(2, 3, 7, 0.97)");
   sceneCtx.fillStyle = rad;
   sceneCtx.fillRect(0, 0, w, h);
 
-  // Retículo tático nas pistas próximas ou já encontradas
+  // Retículo tático: só revela a pista quando o facho da lanterna passa por cima
   act.clues.forEach(c => {
-    const cx = c.x * w, cy = c.y * h;
+    const sx = c.x * worldW - offsetX;
+    const sy = c.y * h;
+    if (sx < -40 || sx > w + 40) return;
     const isFound = state.found.includes(c.id);
-    const dist = Math.hypot(cx - lx, cy - ly);
-    if (isFound || dist < 135) {
-      drawReticle(sceneCtx, cx, cy, (isFound ? "✔ " : "") + c.name, isFound, t);
+    const dist = Math.hypot(sx - lx, sy - ly);
+    if (dist < 115) {
+      drawReticle(sceneCtx, sx, sy, (isFound ? "✔ " : "") + c.name, isFound, t);
+    } else if (isFound) {
+      // Marcação discreta apenas para pistas já coletadas fora do foco
+      sceneCtx.fillStyle = "rgba(0, 230, 118, 0.45)";
+      sceneCtx.beginPath(); sceneCtx.arc(sx, sy, 5, 0, Math.PI * 2); sceneCtx.fill();
     }
   });
+
+  // Indicador panorâmico (barra de posição esquerda <-> direita)
+  const barW = Math.min(180, w * 0.5), barX = (w - barW) / 2, barY = h - 46;
+  sceneCtx.fillStyle = "rgba(0, 229, 255, 0.14)";
+  sceneCtx.fillRect(barX, barY, barW, 4);
+  const thumbW = Math.max(26, barW * (w / worldW));
+  const thumbX = barX + camX * (barW - thumbW);
+  sceneCtx.fillStyle = "#00e5ff";
+  sceneCtx.fillRect(thumbX, barY, thumbW, 4);
+
+  // Setas sutis indicando que há cenário à esquerda/direita
+  sceneCtx.font = "bold 14px monospace";
+  sceneCtx.fillStyle = camX > 0.04 ? "rgba(0,229,255,0.65)" : "rgba(255,255,255,0.12)";
+  sceneCtx.fillText("◀", 14, h * 0.5);
+  sceneCtx.fillStyle = camX < 0.96 ? "rgba(0,229,255,0.65)" : "rgba(255,255,255,0.12)";
+  sceneCtx.fillText("▶", w - 24, h * 0.5);
 
   // Cantoneiras HUD da Bodycam
   sceneCtx.strokeStyle = "rgba(0,229,255,0.35)"; sceneCtx.lineWidth = 2;
@@ -1226,33 +1270,67 @@ function drawScene(t = 0) {
   });
 }
 
-function handleScenePointer(e, isTap) {
+function getPointerXY(e) {
   const rect = sceneCanvas.getBoundingClientRect();
-  const px = (e.touches ? e.touches[0].clientX : e.clientX) - rect.left;
-  const py = (e.touches ? e.touches[0].clientY : e.clientY) - rect.top;
+  const clientX = e.touches ? e.touches[0].clientX : (e.changedTouches ? e.changedTouches[0].clientX : e.clientX);
+  const clientY = e.touches ? e.touches[0].clientY : (e.changedTouches ? e.changedTouches[0].clientY : e.clientY);
+  return { px: clientX - rect.left, py: clientY - rect.top, rect };
+}
+
+function onSceneStart(e) {
+  const { px, py, rect } = getPointerXY(e);
+  isDraggingScene = true;
+  pointerMoved = false;
+  dragStartX = px;
+  dragStartCam = camX;
   lantern.x = Math.max(0, Math.min(1, px / rect.width));
   lantern.y = Math.max(0, Math.min(1, py / rect.height));
+}
 
-  if (isTap) {
-    const act = ACTS[state.actIdx];
-    for (let c of act.clues) {
-      const dist = Math.hypot(c.x * rect.width - px, c.y * rect.height - py);
-      if (dist < 42) {
-        if (!state.found.includes(c.id)) {
-          state.found.push(c.id); saveGame();
-          playBeep(920, 0.12, "triangle", 0.1); vibrate(40);
-        }
-        openClueModal(c); updateInvestHud();
-        break;
+function onSceneMove(e) {
+  if (!isDraggingScene) return;
+  const { px, py, rect } = getPointerXY(e);
+  const dx = px - dragStartX;
+  if (Math.abs(dx) > 6) pointerMoved = true;
+
+  // Arrastar o dedo move o cenário panorâmico para esquerda/direita + acompanha com a lanterna
+  const { maxOffset } = getWorldDims();
+  if (maxOffset > 0) {
+    camX = Math.max(0, Math.min(1, dragStartCam - (dx / maxOffset) * 1.15));
+  }
+  lantern.x = Math.max(0, Math.min(1, px / rect.width));
+  lantern.y = Math.max(0, Math.min(1, py / rect.height));
+}
+
+function onSceneEnd(e) {
+  if (!isDraggingScene) return;
+  isDraggingScene = false;
+  if (pointerMoved) return; // Só abre pista se foi toque, não arraste
+
+  const { px, py } = getPointerXY(e);
+  const { h, worldW, offsetX } = getWorldDims();
+  const act = ACTS[state.actIdx];
+  for (let c of act.clues) {
+    const sx = c.x * worldW - offsetX;
+    const sy = c.y * h;
+    const dist = Math.hypot(sx - px, sy - py);
+    if (dist < 46) {
+      if (!state.found.includes(c.id)) {
+        state.found.push(c.id); saveGame();
+        playBeep(920, 0.12, "triangle", 0.1); vibrate(40);
       }
+      openClueModal(c); updateInvestHud();
+      break;
     }
   }
 }
 
-sceneCanvas.addEventListener("touchstart", e => handleScenePointer(e, true), { passive: true });
-sceneCanvas.addEventListener("touchmove", e => handleScenePointer(e, false), { passive: true });
-sceneCanvas.addEventListener("mousedown", e => handleScenePointer(e, true));
-sceneCanvas.addEventListener("mousemove", e => { if (e.buttons) handleScenePointer(e, false); });
+sceneCanvas.addEventListener("touchstart", onSceneStart, { passive: true });
+sceneCanvas.addEventListener("touchmove", onSceneMove, { passive: true });
+sceneCanvas.addEventListener("touchend", onSceneEnd, { passive: true });
+sceneCanvas.addEventListener("mousedown", onSceneStart);
+sceneCanvas.addEventListener("mousemove", onSceneMove);
+window.addEventListener("mouseup", onSceneEnd);
 
 function openClueModal(c) {
   timerPaused = true; updateInvestHud();
