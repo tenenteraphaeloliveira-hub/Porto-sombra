@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>PORTO SOMBRA — Operação Tech-Noir</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#05070c" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Porto Sombra" />
+  <link rel="apple-touch-icon" href="./assets/icon-192.png" />
+  <style>
+    :root {
+      --bg: #05070c;
+      --panel: rgba(10, 15, 26, 0.92);
+      --cyan: #00e5ff;
+      --red: #ff2a55;
+      --amber: #ffb300;
+      --green: #00e676;
+      --text: #e6f1ff;
+      --muted: #8a9bb8;
+      --border: rgba(0, 229, 255, 0.28);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+      background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace;
+    }
+    #app {
+      position: relative; width: 100%; max-width: 480px; height: 100%;
+      margin: 0 auto; overflow: hidden; background: #04060b;
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.9);
+    }
+    .screen {
+      position: absolute; inset: 0; display: none; flex-direction: column;
+      z-index: 10; overflow: hidden;
+    }
+    .screen.active { display: flex; }
+
+    /* Background Canvas (Rain / Effects) */
+    #fxCanvas {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 5;
+    }
+
+    /* Buttons */
+    .btn {
+      background: rgba(0, 229, 255, 0.12); color: var(--cyan);
+      border: 1px solid var(--cyan); border-radius: 6px;
+      padding: 12px 16px; font-weight: 700; font-size: 14px;
+      letter-spacing: 1px; text-transform: uppercase; cursor: pointer;
+      transition: transform 0.1s, background 0.2s;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--cyan); color: #040810; }
+    .btn-red { background: rgba(255, 42, 85, 0.16); color: var(--red); border-color: var(--red); }
+    .btn-amber { background: rgba(255, 179, 0, 0.15); color: var(--amber); border-color: var(--amber); }
+    .btn-green { background: rgba(0, 230, 118, 0.16); color: var(--green); border-color: var(--green); }
+    .btn-ghost { background: rgba(255,255,255,0.06); color: var(--text); border-color: rgba(255,255,255,0.2); }
+    .btn-sm { padding: 7px 11px; font-size: 12px; }
+
+    /* TITLE SCREEN */
+    #titleScreen {
+      justify-content: space-between; padding: 28px 20px 24px;
+      background-size: cover; background-position: center;
+    }
+    .title-overlay {
+      position: absolute; inset: 0; z-index: 1;
+      background: linear-gradient(180deg, rgba(5,7,12,0.82) 0%, rgba(5,7,12,0.35) 45%, rgba(5,7,12,0.95) 100%);
+    }
+    .title-top, .title-bottom { position: relative; z-index: 6; }
+    .badge {
+      display: inline-block; font-size: 10px; letter-spacing: 2px;
+      color: var(--cyan); border: 1px solid var(--border);
+      padding: 4px 10px; border-radius: 4px; background: rgba(0,229,255,0.08);
+    }
+    .game-title {
+      font-size: 38px; font-weight: 900; letter-spacing: 4px; margin: 10px 0 4px;
+      color: #fff; text-shadow: 0 0 18px rgba(0, 229, 255, 0.6); line-height: 1;
+    }
+    .game-sub { font-size: 12px; color: var(--muted); letter-spacing: 1.5px; }
+    .endings-bar {
+      display: flex; gap: 8px; margin-top: 14px;
+    }
+    .end-pill {
+      font-size: 11px; padding: 4px 8px; border-radius: 4px;
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+      color: var(--muted);
+    }
+    .end-pill.unlocked { color: var(--amber); border-color: var(--amber); background: rgba(255,179,0,0.12); }
+    .menu-stack { display: flex; flex-direction: column; gap: 10px; }
+    .menu-row { display: flex; gap: 8px; }
+    .menu-row .btn { flex: 1; }
+
+    /* PROLOGUE SCREEN */
+    #prologueScreen {
+      justify-content: flex-end; padding: 20px; background: #03050a;
+    }
+    #prologueCanvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; }
+    .prologue-box {
+      position: relative; z-index: 6; background: var(--panel);
+      border: 1px solid var(--border); border-radius: 10px; padding: 18px;
+      backdrop-filter: blur(8px);
+    }
+    .prologue-tag { font-size: 11px; color: var(--cyan); letter-spacing: 2px; margin-bottom: 8px; }
+    .prologue-text { font-size: 15px; line-height: 1.55; min-height: 92px; color: #f0f6ff; }
+    .prologue-actions { display: flex; justify-content: space-between; margin-top: 14px; gap: 10px; }
+
+    /* INVESTIGATION SCREEN */
+    #investScreen { background: #020408; }
+    .hud-top {
+      position: relative; z-index: 20; display: flex; align-items: center;
+      justify-content: space-between; padding: 10px 12px;
+      background: rgba(5, 8, 16, 0.92); border-bottom: 1px solid var(--border);
+      font-size: 12px;
+    }
+    .hud-timer { font-weight: 800; font-size: 15px; color: var(--cyan); font-variant-numeric: tabular-nums; }
+    .hud-timer.paused { color: var(--amber); }
+    .hud-timer.danger { color: var(--red); animation: pulse 0.8s infinite; }
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.45; } }
+    .scene-wrap {
+      position: relative; flex: 1; overflow: hidden; touch-action: none;
+    }
+    #sceneCanvas { width: 100%; height: 100%; display: block; }
+    .hud-bottom {
+      position: relative; z-index: 20; display: flex; gap: 8px; padding: 10px 12px;
+      background: rgba(5, 8, 16, 0.95); border-top: 1px solid var(--border);
+    }
+    .hud-bottom .btn { flex: 1; padding: 10px 8px; font-size: 12px; }
+    .radio-toast {
+      position: absolute; top: 56px; left: 12px; right: 12px; z-index: 25;
+      background: rgba(0, 35, 50, 0.94); border: 1px solid var(--cyan);
+      border-radius: 8px; padding: 10px 12px; font-size: 12px; line-height: 1.4;
+      display: none;
+    }
+
+    /* INTERROGATION SCREEN */
+    #interrogScreen { background: #060912; }
+    .suspect-header {
+      padding: 12px 14px; background: rgba(10, 15, 28, 0.95);
+      border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;
+    }
+    .bpm-box { text-align: right; }
+    .bpm-val { font-size: 18px; font-weight: 900; color: var(--green); }
+    .bpm-val.high { color: var(--red); }
+    #ecgCanvas { width: 110px; height: 26px; display: block; }
+    .suspect-stage {
+      position: relative; height: 210px; background: #090e1a;
+      border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
+    }
+    #suspectCanvas { width: 100%; height: 100%; }
+    .dialog-area {
+      flex: 1; padding: 14px; display: flex; flex-direction: column; justify-content: space-between;
+      overflow-y: auto; gap: 12px;
+    }
+    .statement-card {
+      background: var(--panel); border-left: 3px solid var(--cyan);
+      padding: 14px; border-radius: 6px; font-size: 14px; line-height: 1.5;
+    }
+    .feedback-box {
+      padding: 10px 12px; border-radius: 6px; font-size: 13px; display: none;
+      line-height: 1.4;
+    }
+    .feedback-box.ok { background: rgba(0, 230, 118, 0.14); border: 1px solid var(--green); color: #b9f6ca; }
+    .feedback-box.err { background: rgba(255, 42, 85, 0.14); border: 1px solid var(--red); color: #ffccd5; }
+    .interrog-btns { display: flex; flex-direction: column; gap: 8px; }
+    .evidence-picker {
+      display: none; flex-direction: column; gap: 6px; max-height: 190px; overflow-y: auto;
+      padding: 8px; background: rgba(0,0,0,0.45); border: 1px solid var(--border); border-radius: 8px;
+    }
+
+    /* MINIGAME (ACT 3) */
+    #miniScreen { padding: 20px; justify-content: space-between; background: #07040a; }
+    .bar-track {
+      position: relative; height: 28px; background: #141a29; border-radius: 6px;
+      border: 1px solid rgba(255,255,255,0.18); overflow: hidden; margin: 10px 0;
+    }
+    .bar-zone {
+      position: absolute; top: 0; bottom: 0; left: 38%; width: 24%;
+      background: rgba(0, 230, 118, 0.28); border-left: 2px solid var(--green); border-right: 2px solid var(--green);
+    }
+    .bar-cursor {
+      position: absolute; top: 0; bottom: 0; width: 8px; background: var(--cyan);
+      box-shadow: 0 0 10px var(--cyan);
+    }
+    .keypad { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
+
+    /* ENDING SCREEN */
+    #endingScreen { background: #04060b; overflow-y: auto; padding: 18px; gap: 14px; }
+    .ending-art-wrap {
+      position: relative; width: 100%; aspect-ratio: 16/9; border-radius: 10px;
+      overflow: hidden; border: 1px solid var(--border); background: #090d16;
+    }
+    #endingCanvas { width: 100%; height: 100%; display: block; }
+    .ending-card {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 10px; padding: 16px; line-height: 1.55; font-size: 14px;
+    }
+
+    /* MODALS */
+    .modal-bg {
+      position: absolute; inset: 0; z-index: 50; background: rgba(2, 4, 10, 0.86);
+      display: none; align-items: center; justify-content: center; padding: 16px;
+      backdrop-filter: blur(4px);
+    }
+    .modal-bg.open { display: flex; }
+    .modal-card {
+      width: 100%; max-height: 84%; overflow-y: auto; background: #0b1120;
+      border: 1px solid var(--cyan); border-radius: 10px; padding: 16px;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .clue-item {
+      padding: 10px; border-radius: 6px; background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.1); font-size: 13px;
+    }
+    .clue-item b { color: var(--cyan); display: block; margin-bottom: 4px; }
+    .asset-row {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 12px; padding: 8px; border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    input[type="file"] { display: none; }
+  </style>
+</head>
+<body>
+<div id="app">
+  <canvas id="fxCanvas"></canvas>
+
+  <!-- 1. TELA INICIAL -->
+  <section id="titleScreen" class="screen active">
+    <div class="title-overlay"></div>
+    <div class="title-top">
+      <span class="badge">PMM // ARQUIVO CONFIDENCIAL v7.1</span>
+      <h1 class="game-title">PORTO SOMBRA</h1>
+      <div class="game-sub">CAP. DANTE VALENTE • OPERAÇÃO TECH-NOIR</div>
+      <div class="endings-bar">
+        <span id="endPill_justica" class="end-pill">⚖️ Justiça</span>
+        <span id="endPill_vigilante" class="end-pill">🔥 Vigilante</span>
+        <span id="endPill_sombrio" class="end-pill">👁️ Sombrio</span>
+      </div>
+    </div>
+    <div class="title-bottom menu-stack">
+      <button id="btnInstallPwa" class="btn btn-green" style="display:none;">📲 INSTALAR APP</button>
+      <button id="btnContinue" class="btn btn-primary" style="display:none;">▶ CONTINUAR CAMPANHA</button>
+      <button id="btnNewGame" class="btn btn-primary">▶ INICIAR NOVA OPERAÇÃO</button>
+      <div class="menu-row">
+        <button id="btnAudio" class="btn btn-ghost btn-sm">🔊 ÁUDIO: ON</button>
+        <button id="btnAssets" class="btn btn-ghost btn-sm">🖼️ ARTES</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. PRÓLOGO CINEMATOGRÁFICO -->
+  <section id="prologueScreen" class="screen">
+    <canvas id="prologueCanvas"></canvas>
+    <div class="prologue-box">
+      <div id="prologueTag" class="prologue-tag">CENA 1 / 4 — PORTO SOMBRA</div>
+      <div id="prologueText" class="prologue-text"></div>
+      <div class="prologue-actions">
+        <button id="btnSkipPrologue" class="btn btn-ghost btn-sm">PULAR ⏭</button>
+        <button id="btnNextPrologue" class="btn btn-primary btn-sm">AVANÇAR ▶</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. INVESTIGAÇÃO -->
+  <section id="investScreen" class="screen">
+    <div class="hud-top">
+      <div>
+        <div id="hudAct" style="font-weight:800;color:var(--cyan);">ATO 1 — 84º ANDAR</div>
+        <div id="hudFound" style="font-size:11px;color:var(--muted);">PISTAS: 0 / 5</div>
+      </div>
+      <div style="text-align:right;">
+        <div id="hudTimer" class="hud-timer">02:30</div>
+        <div id="hudStatus" style="font-size:10px;color:var(--muted);">REC ● BODYCAM</div>
+      </div>
+    </div>
+    <div id="radioToast" class="radio-toast"></div>
+    <div class="scene-wrap" id="sceneWrap">
+      <canvas id="sceneCanvas"></canvas>
+    </div>
+    <div class="hud-bottom">
+      <button id="btnNotebook" class="btn btn-ghost">📓 CADERNETA</button>
+      <button id="btnGoInterrog" class="btn btn-amber" disabled>⚖️ INTERROGAR</button>
+    </div>
+  </section>
+
+  <!-- 4. INTERROGATÓRIO -->
+  <section id="interrogScreen" class="screen">
+    <div class="suspect-header">
+      <div>
+        <div id="susName" style="font-weight:800;color:var(--cyan);font-size:15px;">SUSPEITO</div>
+        <div id="susProgress" style="font-size:11px;color:var(--muted);">PERGUNTA 1 / 3 • ACERTOS: 0</div>
+      </div>
+      <div class="bpm-box">
+        <div id="bpmVal" class="bpm-val">78 BPM</div>
+        <canvas id="ecgCanvas" width="110" height="26"></canvas>
+      </div>
+    </div>
+    <div class="suspect-stage">
+      <canvas id="suspectCanvas"></canvas>
+    </div>
+    <div class="dialog-area">
+      <div>
+        <div id="statementCard" class="statement-card"></div>
+        <div id="feedbackBox" class="feedback-box" style="margin-top:10px;"></div>
+      </div>
+      <div id="evidencePicker" class="evidence-picker"></div>
+      <div id="interrogBtns" class="interrog-btns">
+        <button class="btn btn-amber" onclick="handleAnswer('doubt')">🤨 DUVIDAR</button>
+        <button class="btn btn-red" onclick="openEvidencePicker()">⚡ ACUSAR MENTIRA (PROVA)</button>
+      </div>
+      <button id="btnNextQ" class="btn btn-primary" style="display:none;" onclick="nextQuestion()">PRÓXIMA PERGUNTA ▶</button>
+    </div>
+  </section>
+
+  <!-- 5. MINI-DESAFIO ATO 3 -->
+  <section id="miniScreen" class="screen">
+    <div>
+      <span class="badge" style="color:var(--red);border-color:var(--red);">EMERGÊNCIA — MV LEVIATÃ</span>
+      <h2 style="margin:8px 0 4px;">DESATIVAR SOBRECARGA NEURAL</h2>
+      <div style="font-size:12px;color:var(--muted);">Trave as 3 barras na zona verde e libere a trava de Helena.</div>
+      <div id="miniTimer" class="hud-timer danger" style="font-size:24px;margin-top:8px;">30s</div>
+    </div>
+    <div id="miniPhase1">
+      <div id="miniStepLabel" style="font-size:13px;color:var(--cyan);margin-bottom:6px;">TRAVA 1 / 3</div>
+      <div class="bar-track">
+        <div class="bar-zone"></div>
+        <div id="barCursor" class="bar-cursor" style="left:0%;"></div>
+      </div>
+      <button class="btn btn-primary" style="width:100%;margin-top:12px;" onclick="lockBar()">🔒 TRAVAR FREQUÊNCIA</button>
+    </div>
+    <div id="miniPhase2" style="display:none;">
+      <div style="font-size:13px;color:var(--amber);margin-bottom:6px;">DIGITE O CÓDIGO DE OVERRIDE (4 DÍGITOS) OU USE A CHAVE:</div>
+      <div id="codeDisplay" style="font-size:22px;letter-spacing:8px;text-align:center;padding:10px;background:#0e1525;border-radius:6px;">_ _ _ _</div>
+      <div class="keypad">
+        <button class="btn btn-ghost" onclick="pressKey('1')">1</button>
+        <button class="btn btn-ghost" onclick="pressKey('2')">2</button>
+        <button class="btn btn-ghost" onclick="pressKey('3')">3</button>
+        <button class="btn btn-ghost" onclick="pressKey('4')">4</button>
+      </div>
+      <button id="btnDroneCode" class="btn btn-green" style="width:100%;margin-top:10px;display:none;" onclick="useDroneOverride()">🔑 USAR CHAVE FÍSICA DE OVERRIDE</button>
+    </div>
+    <div id="miniPhase3" style="display:none;">
+      <button class="btn btn-green" style="width:100%;padding:18px;" onclick="finishMiniGame()">💉 INJETAR ESTABILIZADOR NEURAL</button>
+    </div>
+  </section>
+
+  <!-- 6. DECISÃO FINAL (ATO 4) -->
+  <section id="choiceScreen" class="screen" style="padding:24px;justify-content:center;gap:16px;background:#05070e;">
+    <span class="badge" style="color:var(--amber);border-color:var(--amber);">CONFRONTO FINAL — BUNKER</span>
+    <h2 style="margin:0;">O DESTINO DE PORTO SOMBRA</h2>
+    <p style="font-size:14px;color:var(--muted);line-height:1.5;margin:0;">
+      Você desmascarou o Coronel Ferro e Arthur Vance. O upload do protocolo neural está em 94%. Escolha como encerrar a operação:
+    </p>
+    <button class="btn btn-primary" onclick="showEnding('justica')">⚖️ TRANSMITIR PROVAS NO RÁDIO PMM (FINAL JUSTIÇA)</button>
+    <button class="btn btn-red" onclick="showEnding('vigilante')">🔥 DESTRUIR SERVIDORES E SUMIR COM HELENA (FINAL VIGILANTE)</button>
+  </section>
+
+  <!-- 7. TELA DE FINAL -->
+  <section id="endingScreen" class="screen">
+    <span id="endingBadge" class="badge">DESFECHO CONQUISTADO</span>
+    <h2 id="endingTitle" style="margin:4px 0 0;">FINAL</h2>
+    <div class="ending-art-wrap">
+      <canvas id="endingCanvas" width="640" height="360"></canvas>
+    </div>
+    <div id="endingText" class="ending-card"></div>
+    <button class="btn btn-primary" onclick="goTitle()">🏠 VOLTAR AO MENU INICIAL</button>
+  </section>
+
+  <!-- MODAL DE PISTA / CADERNETA / ARTES -->
+  <div id="modalBg" class="modal-bg">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <b id="modalTitle" style="color:var(--cyan);font-size:15px;">INSPEÇÃO FORENSE</b>
+        <button class="btn btn-ghost btn-sm" onclick="closeModal()">✕ FECHAR</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ==================== DADOS DA CAMPANHA ====================
+const PROLOGUE = [
+  { tag: "CENA 1 / 4 — A CIDADE", text: "PORTO SOMBRA, 22h47. A chuva nunca lava essa cidade — só esconde os rastros de quem manda nela." },
+  { tag: "CENA 2 / 4 — O MOTIVO", text: "Há 48 horas, minha esposa — Dra. Helena Valente, engenheira-chefe da Aegis NeuroTech — recusou entregar ao governo o protocolo que bloqueia invasões neurais." },
+  { tag: "CENA 3 / 4 — O SEQUESTRO", text: "Hoje à noite, as câmeras do 84º andar entraram em loop por onze minutos. Quando o sinal voltou, o escritório estava vazio. O Alto Comando mandou arquivar a ocorrência." },
+  { tag: "CENA 4 / 4 — A RUPTURA", text: "Entreguei meu distintivo, peguei meu visor tático e subi aquele elevador sozinho. Eu sou o Capitão Dante Valente — e vou derrubar quem for preciso até trazer a Helena para casa." }
+];
+
+const ACTS = [
+  {
+    id: 1, name: "ATO 1 — 84º ANDAR (TORRE AEGIS)", assetKey: "ato1", time: 150, suspect: "Clara Mendes (Assistente)", askCount: 3,
+    clues: [
+      { id: "c1_term", name: "Terminal Holográfico", x: 0.22, y: 0.45, desc: "Registro mostra que a reunião das 22h foi cancelada às 18h30 por Clara." },
+      { id: "c1_cofre", name: "Registro do Cofre Biométrico", x: 0.78, y: 0.35, desc: "Aberto às 20h14 com a senha mestre administrativa — sem uso de biometria." },
+      { id: "c1_vidro", name: "Vidro Panorâmico Trincado", x: 0.52, y: 0.25, desc: "Estilhaços concentrados do lado externo: impacto feito de DENTRO para fora." },
+      { id: "c1_cafe", name: "Caneca de Café no Chão", x: 0.36, y: 0.74, desc: "Resíduo químico detectado: sedativo de ação rápida (Midazolam sintético)." },
+      { id: "c1_cracha", name: "Crachá de Acesso Doca 09", x: 0.74, y: 0.76, desc: "Cartão temporário da zona portuária encontrado atrás da mesa." }
+    ],
+    questions: [
+      { q: "Saí às 20h, Helena tinha reunião fechada às 22h...", type: "lie", proof: "c1_term", bpm: 112 },
+      { q: "Usaram a digital dela à força para abrir o cofre...", type: "lie", proof: "c1_cofre", bpm: 118 },
+      { q
