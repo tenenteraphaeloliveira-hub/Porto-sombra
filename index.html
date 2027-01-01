@@ -88,7 +88,7 @@
     #titleScreen {
       justify-content: space-between; padding: 28px 20px 24px;
       background-color: #060a14;
-      background-image: url('./assets/capa.jpg?v=717');
+      background-image: url('./assets/capa.jpg?v=718');
       background-size: cover;
       background-position: center;
       background-repeat: no-repeat;
@@ -244,43 +244,32 @@
     .accusation-flash.show { display: flex; animation: slam 0.45s ease-out; }
     @keyframes slam { 0% { transform: scale(1.45); opacity: 0; } 60% { transform: scale(0.96); opacity: 1; } 100% { transform: scale(1); opacity: 0.92; } }
 
-    /* ACT TRANSITION SCREEN (GTA V STYLE) */
-    #transitionScreen { justify-content: space-between; padding: 18px 18px 22px; background: #020409; }
+    /* ACT TRANSITION SCREEN (GTA V FULL-MAP SWOOP AFTER STORY) */
+    #transitionScreen { justify-content: flex-end; padding: 18px 18px 22px; background: #020409; }
     #transitionCanvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; }
     .trans-hud-top {
-      position: relative; z-index: 6; display: flex; justify-content: space-between; align-items: center;
-      gap: 8px;
+      position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
+      width: calc(100% - 36px); max-width: 444px; z-index: 25;
+      display: none; justify-content: space-between; align-items: center; gap: 8px;
     }
     .trans-box {
-      position: relative; z-index: 6; background: rgba(5, 9, 18, 0.90);
-      border: 1px solid var(--amber); border-radius: 10px; padding: 16px;
-      backdrop-filter: blur(10px); box-shadow: 0 14px 36px rgba(0,0,0,0.9);
+      position: relative; z-index: 20; background: rgba(5, 9, 18, 0.95);
+      border: 1px solid var(--amber); border-radius: 10px; padding: 18px;
+      backdrop-filter: blur(10px); box-shadow: 0 14px 36px rgba(0,0,0,0.92);
+    }
+    .gta-map-banner {
+      position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%);
+      width: calc(100% - 36px); max-width: 444px; z-index: 24;
+      display: none; flex-direction: column; gap: 8px;
+      background: rgba(4, 8, 16, 0.90); border: 1px solid var(--cyan);
+      border-radius: 10px; padding: 14px 16px; backdrop-filter: blur(8px);
     }
     .trans-kicker { font-size: 11px; color: var(--amber); letter-spacing: 2px; font-weight: 800; margin-bottom: 6px; }
     .trans-title { font-size: 20px; font-weight: 900; color: #fff; margin: 0 0 8px; letter-spacing: 1px; }
     .trans-story { font-size: 14px; line-height: 1.58; color: #e6f1ff; min-height: 104px; }
     .trans-footer { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 14px; }
 
-    .gta-overlay {
-      position: absolute; inset: 0; z-index: 4; pointer-events: none;
-      opacity: 0; background: radial-gradient(circle, rgba(0,229,255,0.18), rgba(0,0,0,0.92));
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 6px; transition: opacity 0.25s ease;
-    }
-    .gta-overlay.active { opacity: 1; animation: gtaZoom 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-    .gta-coords { font-size: 11px; letter-spacing: 2.5px; color: var(--cyan); font-weight: 800; }
-    .gta-loc { font-size: 24px; font-weight: 900; letter-spacing: 3px; color: #fff; text-shadow: 0 0 24px rgba(0,229,255,0.85); text-align: center; padding: 0 16px; }
-    .gta-bar { width: 170px; height: 3px; background: rgba(255,255,255,0.18); overflow: hidden; border-radius: 2px; }
-    .gta-bar::after { content: ""; display: block; width: 45%; height: 100%; background: var(--amber); animation: gtaSweep 1.15s linear forwards; }
-    @keyframes gtaZoom {
-      0% { transform: scale(1.22); filter: blur(4px); }
-      55% { transform: scale(0.96); filter: blur(0px); }
-      100% { transform: scale(1); filter: blur(0px); }
-    }
-    @keyframes gtaSweep {
-      0% { transform: translateX(-100%); }
-      100% { transform: translateX(320%); }
-    }
+
 
     /* MINIGAME (ACT 3) */
     #miniScreen { padding: 20px; justify-content: space-between; background: radial-gradient(circle at top, #1b060e, #05070c); }
@@ -359,7 +348,7 @@
   <section id="titleScreen" class="screen active">
     <div class="title-overlay"></div>
     <div class="title-top">
-      <span class="badge">PMM // ARQUIVO CONFIDENCIAL v7.17</span>
+      <span class="badge">PMM // ARQUIVO CONFIDENCIAL v7.18</span>
       <h1 class="game-title">PORTO SOMBRA</h1>
       <div class="game-sub">CAP. DANTE VALENTE • OPERAÇÃO TECH-NOIR</div>
       <div class="endings-bar">
@@ -415,24 +404,30 @@
     </div>
   </section>
 
-  <!-- 3B. TRANSIÇÃO NARRATIVA ENTRE ATOS (ESTILO GTA V) -->
+  <!-- 3B. TRANSIÇÃO NARRATIVA + MAPA GTA V -->
   <section id="transitionScreen" class="screen">
     <canvas id="transitionCanvas"></canvas>
-    <div class="trans-hud-top">
+    <div id="transHudTop" class="trans-hud-top">
       <span id="gtaCoords" class="badge" style="color:var(--cyan);border-color:var(--cyan);">SAT-LINK // PORTO SOMBRA</span>
-      <button id="btnReplayZoom" class="btn btn-ghost btn-sm">🎥 REVER ZOOM</button>
+      <button id="btnReplayZoom" class="btn btn-ghost btn-sm">🎥 REVER ROTA</button>
     </div>
-    <div id="gtaOverlay" class="gta-overlay">
-      <div id="gtaLoc" class="gta-loc">DOCA 09</div>
-      <div class="gta-bar"></div>
-    </div>
-    <div class="trans-box">
+    <div id="transStoryBox" class="trans-box">
       <div id="transKicker" class="trans-kicker">DESDOBRAMENTO DA OPERAÇÃO</div>
       <h2 id="transTitle" class="trans-title">RUMO AO PRÓXIMO ATO</h2>
       <div id="transStory" class="trans-story"></div>
       <div class="trans-footer">
         <span id="transObjective" style="font-size:11px;color:var(--cyan);">OBJETIVO: INVESTIGAR</span>
-        <button id="btnEnterAct" class="btn btn-primary btn-sm">ENTRAR NO ATO ▶</button>
+        <button id="btnStartMapSwoop" class="btn btn-amber btn-sm">🗺️ RASTREAR NO MAPA ▶</button>
+      </div>
+    </div>
+    <div id="gtaMapBanner" class="gta-map-banner">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span id="gtaStageLabel" style="font-size:11px;color:var(--amber);font-weight:800;letter-spacing:1.5px;">LOCALIZANDO ALVO...</span>
+        <span id="gtaDistLabel" style="font-size:11px;color:var(--cyan);font-weight:700;">0.0 km</span>
+      </div>
+      <div id="gtaLoc" style="font-size:20px;font-weight:900;color:#fff;letter-spacing:2px;">DOCA 09</div>
+      <div style="display:flex;gap:8px;margin-top:4px;">
+        <button id="btnEnterAct" class="btn btn-primary btn-sm" style="flex:1;">ENTRAR NO ATO ▶</button>
       </div>
     </div>
   </section>
@@ -548,7 +543,7 @@
 </div>
 
 <script>
-const VER = "?v=717";
+const VER = "?v=718";
 const PROLOGUE = [
   { tag: "CENA 1 / 4 — A CIDADE", text: "PORTO SOMBRA, 22h47. A chuva nunca lava essa cidade — só esconde os rastros de quem manda nela." },
   { tag: "CENA 2 / 4 — O MOTIVO", text: "Há 48 horas, minha esposa — Dra. Helena Valente, engenheira-chefe da Aegis NeuroTech — recusou entregar ao governo o protocolo que bloqueia invasões neurais." },
@@ -733,8 +728,11 @@ const ACT_TRANSITIONS = {
   1: {
     kicker: "ATO 1 CONCLUÍDO → ATO 2",
     title: "O RASTRO LEVA AO CAIS",
-    gtaCoords: "ZOOM SATÉLITE // SETOR PORTUÁRIO • DOCA 09",
-    gtaLoc: "DOCA 09 — GALPÃO",
+    gtaCoords: "23.541° S • 46.621° W // PORTO SOMBRA",
+    gtaLoc: "DOCA 09 — GALPÃO PORTUÁRIO",
+    fromPt: { x: 0.72, y: 0.24, label: "TORRE AEGIS (84º)" },
+    toPt:   { x: 0.28, y: 0.68, label: "DOCA 09" },
+    distText: "3.8 km",
     assetKey: "ato2",
     objective: "OBJETIVO: RASTREAR O MV LEVIATÃ NA DOCA 09",
     story: "O Capitão Dante cruzou as contradições de Clara e encaixou as peças: o crachá temporário e o log das câmeras apontam direto para o porto. Ele entendeu que Helena não ficou na Torre Aegis — foi retirada às pressas para a Doca 09. Com o visor ligado sob chuva forte, Dante desce até os contêineres para confirmar a rota."
@@ -742,8 +740,11 @@ const ACT_TRANSITIONS = {
   2: {
     kicker: "ATO 2 CONCLUÍDO → ATO 3",
     title: "EMBARQUE NO CARGUEIRO",
-    gtaCoords: "ZOOM SATÉLITE // BAÍA NORTE • ALTO-MAR",
-    gtaLoc: "MV LEVIATÃ",
+    gtaCoords: "23.518° S • 46.588° W // BAÍA NORTE",
+    gtaLoc: "MV LEVIATÃ — ALTO-MAR",
+    fromPt: { x: 0.28, y: 0.68, label: "DOCA 09" },
+    toPt:   { x: 0.78, y: 0.34, label: "MV LEVIATÃ" },
+    distText: "6.4 km",
     assetKey: "ato3",
     objective: "OBJETIVO: INVADIR A PONTE DO MV LEVIATÃ",
     story: "Sob a pressão do interrogatório, o mapa náutico e o recibo de combustível fecharam o cerco: a lancha partiu do Cais 09 rumo ao cargueiro MV Leviatã em alto-mar. Dante compreendeu que o protocolo neural está sendo transmitido de lá. Ele salta para o convés sabendo que cada minuto custa a vida de Helena."
@@ -751,28 +752,99 @@ const ACT_TRANSITIONS = {
   3: {
     kicker: "ATO 3 CONCLUÍDO → ATO 4",
     title: "O VERDADEIRO ARQUITETO",
-    gtaCoords: "ZOOM SATÉLITE // SUBSOLO -40m",
+    gtaCoords: "23.574° S • 46.652° W // SUBSOLO -40m",
     gtaLoc: "BUNKER DO ARQUITETO",
+    fromPt: { x: 0.78, y: 0.34, label: "MV LEVIATÃ" },
+    toPt:   { x: 0.46, y: 0.80, label: "BUNKER -40m" },
+    distText: "9.1 km",
     assetKey: "ato4",
     objective: "OBJETIVO: DESMASCARAR O BUNKER",
     story: "Após conter a sobrecarga neural a bordo, o contrato mercenário revelou a verdade amarga: Espectro era só a linha de frente. O Capitão entendeu que Helena foi transferida para o bunker subterrâneo onde o comando da operação tenta concluir o upload. Agora é tudo ou nada."
   }
 };
 
-let pendingActIdx = 0, transTypeTimer = null, transStartFrame = 0;
+let pendingActIdx = 0, transTypeTimer = null, transMode = "story", transStartFrame = 0;
 
-function playGtaZoomAnim() {
-  transStartFrame = animFrame;
-  const gta = document.getElementById("gtaOverlay");
-  if (gta) {
-    gta.style.display = "flex";
-    gta.classList.remove("active");
-    void gta.offsetWidth;
-    gta.classList.add("active");
-    setTimeout(() => { if (gta) gta.style.display = "none"; }, 1250);
+function drawGtaMap(ctx, w, h, info, elapsed) {
+  // Fundo de mapa tático/satélite de Porto Sombra
+  const bg = ctx.createLinearGradient(0, 0, w, h);
+  bg.addColorStop(0, "#05101d"); bg.addColorStop(0.5, "#07192c"); bg.addColorStop(1, "#040a14");
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
+
+  // Grade de satélite
+  ctx.strokeStyle = "rgba(0, 229, 255, 0.14)"; ctx.lineWidth = 1;
+  for (let x = 0; x < w; x += 36) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+  for (let y = 0; y < h; y += 36) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+
+  // Baía e setores urbanos estilizados
+  ctx.fillStyle = "rgba(0, 140, 190, 0.18)";
+  ctx.beginPath();
+  ctx.moveTo(w * 0.42, 0); ctx.quadraticCurveTo(w * 0.62, h * 0.35, w * 1.0, h * 0.56);
+  ctx.lineTo(w, 0); ctx.closePath(); ctx.fill();
+
+  // Quarteirões / rodovias
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.14)"; ctx.lineWidth = 2;
+  [[0.12,0.2,0.88,0.22],[0.15,0.52,0.84,0.50],[0.22,0.82,0.78,0.78],[0.28,0.08,0.30,0.92],[0.72,0.08,0.78,0.92]].forEach(([x1,y1,x2,y2]) => {
+    ctx.beginPath(); ctx.moveTo(x1*w, y1*h); ctx.lineTo(x2*w, y2*h); ctx.stroke();
+  });
+
+  const fx = info.fromPt.x * w, fy = info.fromPt.y * h;
+  const tx = info.toPt.x * w, ty = info.toPt.y * h;
+
+  // Fases: 0..35 lock origem | 35..105 desloca rota | 105..155 zoom final no alvo
+  const p = Math.min(1, elapsed / 155);
+  const stageEl = document.getElementById("gtaStageLabel");
+  if (stageEl) {
+    if (p < 0.25) stageEl.textContent = "1/3 REGISTRANDO ORIGEM: " + info.fromPt.label;
+    else if (p < 0.72) stageEl.textContent = "2/3 DESLOCANDO CÂMERA PARA ALVO...";
+    else stageEl.textContent = "3/3 ZOOM IN — ALVO TRAVADO";
   }
-  playBeep(240, 0.12, "sawtooth", 0.05);
-  setTimeout(() => playBeep(520, 0.14, "triangle", 0.05), 220);
+
+  // Linha de rota tracejada
+  ctx.strokeStyle = "rgba(255, 179, 0, 0.55)"; ctx.setLineDash([7, 6]); ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.moveTo(fx, fy); ctx.lineTo(tx, ty); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Marcador origem
+  ctx.fillStyle = "#00e5ff"; ctx.beginPath(); ctx.arc(fx, fy, 7, 0, Math.PI * 2); ctx.fill();
+  ctx.font = "bold 11px monospace"; ctx.fillText(info.fromPt.label, fx + 10, fy - 6);
+
+  // Marcador destino
+  ctx.strokeStyle = "#ff2a55"; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(tx, ty, 12 + Math.sin(elapsed * 0.15) * 3, 0, Math.PI * 2); ctx.stroke();
+  ctx.fillStyle = "#ff2a55"; ctx.beginPath(); ctx.arc(tx, ty, 5, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#fff"; ctx.fillText(info.toPt.label, tx - 38, ty - 18);
+
+  // Posição atual da câmera GTA V ao longo do trajeto
+  const travel = p < 0.25 ? 0 : Math.min(1, (p - 0.25) / 0.47);
+  const ease = 1 - Math.pow(1 - travel, 3);
+  const curX = fx + (tx - fx) * ease;
+  const curY = fy + (ty - fy) * ease;
+
+  const zoom = p > 0.72 ? (1 + ((p - 0.72) / 0.28) * 1.35) : 1;
+  ctx.save();
+  ctx.translate(curX, curY);
+  ctx.scale(zoom, zoom);
+  ctx.strokeStyle = p > 0.72 ? "#00e676" : "#ffb300";
+  ctx.lineWidth = 2.5;
+  ctx.strokeRect(-24, -24, 48, 48);
+  ctx.beginPath();
+  ctx.moveTo(-34, 0); ctx.lineTo(-14, 0); ctx.moveTo(14, 0); ctx.lineTo(34, 0);
+  ctx.moveTo(0, -34); ctx.lineTo(0, -14); ctx.moveTo(0, 14); ctx.lineTo(0, 34);
+  ctx.stroke();
+  ctx.restore();
+
+  // Ao final do zoom in, faz fade suave para a arte do ato alvo
+  if (p > 0.85 && assets[info.assetKey]) {
+    const fade = (p - 0.85) / 0.15;
+    const img = assets[info.assetKey];
+    const scale = Math.max(w / img.width, h / img.height);
+    const iw = img.width * scale, ih = img.height * scale;
+    ctx.save();
+    ctx.globalAlpha = Math.min(0.88, fade);
+    ctx.drawImage(img, (w - iw) / 2, (h - ih) / 2, iw, ih);
+    ctx.restore();
+  }
 }
 
 function drawTransitionArt(assetKey, t = 0) {
@@ -782,57 +854,39 @@ function drawTransitionArt(assetKey, t = 0) {
     c.width = c.offsetWidth; c.height = c.offsetHeight;
   }
   const ctx = c.getContext("2d"), w = c.width, h = c.height;
-  const elapsed = Math.max(0, t - transStartFrame);
-  // Curva GTA V: zoom out (0..35f) -> sweep lateral -> zoom in no alvo (35..95f)
-  const p = Math.min(1, elapsed / 95);
-  const ease = 1 - Math.pow(1 - p, 3);
-  const zoom = p < 0.35 ? (1.0 + (p / 0.35) * 1.45) : (2.45 - ((p - 0.35) / 0.65) * 1.45);
-  const panOffset = (1 - ease) * w * 0.28 * (pendingActIdx % 2 === 0 ? -1 : 1);
+  const info = ACT_TRANSITIONS[pendingActIdx];
 
+  if (transMode === "map" && info) {
+    drawGtaMap(ctx, w, h, info, Math.max(0, t - transStartFrame));
+    return;
+  }
+
+  // Modo história: fundo escuro com arte sutil sem bloquear a leitura
   ctx.fillStyle = "#03060d"; ctx.fillRect(0, 0, w, h);
-
   const img = assets[assetKey];
   if (img) {
-    ctx.save();
-    ctx.translate(w / 2 + panOffset, h / 2);
-    ctx.scale(zoom, zoom);
     const scale = Math.max(w / img.width, h / img.height);
     const iw = img.width * scale, ih = img.height * scale;
-    ctx.drawImage(img, -iw / 2, -ih / 2, iw, ih);
+    ctx.save();
+    ctx.globalAlpha = 0.35;
+    ctx.drawImage(img, (w - iw) / 2, (h - ih) / 2, iw, ih);
     ctx.restore();
   }
+}
 
-  // Grade de satélite durante o zoom alto
-  if (p < 0.85) {
-    const alpha = (1 - p / 0.85) * 0.42;
-    ctx.strokeStyle = `rgba(0, 229, 255, ${alpha.toFixed(3)})`;
-    ctx.lineWidth = 1;
-    const step = 44;
-    for (let x = 0; x < w; x += step) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
-    for (let y = 0; y < h; y += step) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
-  }
-
-  // Mira central de aquisição de alvo
-  const rx = w * 0.5, ry = h * 0.42, rr = 34 + (1 - ease) * 48;
-  ctx.strokeStyle = p > 0.78 ? "rgba(0, 230, 118, 0.85)" : "rgba(255, 179, 0, 0.75)";
-  ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.arc(rx, ry, rr, 0, Math.PI * 2); ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(rx - rr - 10, ry); ctx.lineTo(rx - rr + 8, ry);
-  ctx.moveTo(rx + rr - 8, ry); ctx.lineTo(rx + rr + 10, ry);
-  ctx.moveTo(rx, ry - rr - 10); ctx.lineTo(rx, ry - rr + 8);
-  ctx.moveTo(rx, ry + rr - 8); ctx.lineTo(rx, ry + rr + 10);
-  ctx.stroke();
-
-  const grad = ctx.createLinearGradient(0, 0, 0, h);
-  grad.addColorStop(0, "rgba(4,7,14,0.45)");
-  grad.addColorStop(0.52, "rgba(4,7,14,0.58)");
-  grad.addColorStop(1, "rgba(3,5,10,0.96)");
-  ctx.fillStyle = grad; ctx.fillRect(0, 0, w, h);
-
-  const sy = (t * 3.5) % h;
-  ctx.fillStyle = "rgba(0,229,255,0.09)";
-  ctx.fillRect(0, sy, w, 16);
+function startGtaMapSwoop() {
+  const info = ACT_TRANSITIONS[pendingActIdx];
+  if (!info) { startAct(pendingActIdx); return; }
+  transMode = "map";
+  transStartFrame = animFrame;
+  document.getElementById("transStoryBox").style.display = "none";
+  document.getElementById("transHudTop").style.display = "flex";
+  document.getElementById("gtaMapBanner").style.display = "flex";
+  document.getElementById("gtaCoords").textContent = info.gtaCoords;
+  document.getElementById("gtaLoc").textContent = info.gtaLoc;
+  document.getElementById("gtaDistLabel").textContent = info.distText;
+  playBeep(260, 0.14, "sawtooth", 0.06);
+  setTimeout(() => playBeep(620, 0.16, "triangle", 0.06), 450);
 }
 
 function openActTransition(nextIdx) {
@@ -842,15 +896,17 @@ function openActTransition(nextIdx) {
   const info = ACT_TRANSITIONS[nextIdx];
   if (!info) { startAct(nextIdx); return; }
 
+  transMode = "story";
+  document.getElementById("transStoryBox").style.display = "block";
+  document.getElementById("transHudTop").style.display = "none";
+  document.getElementById("gtaMapBanner").style.display = "none";
+
   document.getElementById("transKicker").textContent = info.kicker;
   document.getElementById("transTitle").textContent = info.title;
   document.getElementById("transObjective").textContent = info.objective;
-  document.getElementById("gtaCoords").textContent = info.gtaCoords || "SAT-LINK // PORTO SOMBRA";
-  document.getElementById("gtaLoc").textContent = info.gtaLoc || info.title;
   const storyEl = document.getElementById("transStory");
   storyEl.textContent = "";
   showScreen("transitionScreen");
-  playGtaZoomAnim();
   drawTransitionArt(info.assetKey, animFrame);
 
   let i = 0;
@@ -860,12 +916,19 @@ function openActTransition(nextIdx) {
   }, 18);
 }
 
+document.getElementById("btnStartMapSwoop").onclick = () => {
+  clearInterval(transTypeTimer);
+  const info = ACT_TRANSITIONS[pendingActIdx];
+  if (info) document.getElementById("transStory").textContent = info.story;
+  startGtaMapSwoop();
+};
+
 document.getElementById("btnEnterAct").onclick = () => {
   clearInterval(transTypeTimer);
   startAct(pendingActIdx);
 };
 document.getElementById("btnReplayZoom").onclick = () => {
-  playGtaZoomAnim();
+  startGtaMapSwoop();
 };
 
 function mainLoop() {
@@ -1705,21 +1768,60 @@ function drawSuspectPortrait(act, stressed, t = 0) {
   ctx.beginPath(); ctx.ellipse(cx, cy, 30, 36, 0, 0, Math.PI * 2); ctx.fill();
   ctx.strokeStyle = (stressed || stressLevel > 70) ? "rgba(255,42,85,0.85)" : "rgba(0,229,255,0.65)"; ctx.stroke();
 
+  // Anatomia facial mais humana (nariz, sobrancelhas, mandíbula, cabelo)
+  ctx.fillStyle = "#d9b8a3";
+  ctx.beginPath();
+  ctx.moveTo(cx - 24, cy - 16);
+  ctx.quadraticCurveTo(cx, cy - 34, cx + 24, cy - 16);
+  ctx.lineTo(cx + 22, cy + 12);
+  ctx.quadraticCurveTo(cx, cy + 32, cx - 22, cy + 12);
+  ctx.closePath(); ctx.fill();
+
+  // Sombra lateral no rosto (iluminação noir)
+  ctx.fillStyle = "rgba(5, 9, 18, 0.35)";
+  ctx.beginPath(); ctx.rect(cx + 2, cy - 28, 24, 58); ctx.fill();
+
+  // Sobrancelhas e olhos
+  const browTilt = (stressed || stressLevel > 70) ? 4 : -1;
+  ctx.strokeStyle = "#2b1d16"; ctx.lineWidth = 2.6;
+  ctx.beginPath(); ctx.moveTo(cx - 18, cy - 7 - browTilt); ctx.lineTo(cx - 6, cy - 9); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx + 6, cy - 9); ctx.lineTo(cx + 18, cy - 7 - browTilt); ctx.stroke();
+
+  ctx.fillStyle = "#121824";
+  ctx.beginPath(); ctx.ellipse(cx - 11, cy - 2, 4.2, 2.5, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(cx + 11, cy - 2, 4.2, 2.5, 0, 0, Math.PI * 2); ctx.fill();
+
+  // Nariz e boca
+  ctx.strokeStyle = "#8c624b"; ctx.lineWidth = 1.8;
+  ctx.beginPath(); ctx.moveTo(cx, cy - 4); ctx.lineTo(cx - 2.5, cy + 9); ctx.lineTo(cx + 3.5, cy + 10); ctx.stroke();
+  ctx.strokeStyle = "#6e3b3b"; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(cx - 9, cy + 18); ctx.quadraticCurveTo(cx, (stressed || stressLevel > 70) ? cy + 15 : cy + 20, cx + 9, cy + 18); ctx.stroke();
+
   if (act.susType === "clara") {
-    ctx.strokeStyle = "#00e5ff"; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.arc(cx, cy - 4, 34, Math.PI * 0.9, Math.PI * 2.1); ctx.stroke();
-    ctx.fillStyle = "#00e5ff"; ctx.fillRect(cx - 15, cy - 4, 10, 3); ctx.fillRect(cx + 5, cy - 4, 10, 3);
+    // Cabelo castanho longo emoldurando o rosto
+    ctx.fillStyle = "#2b1b17";
+    ctx.beginPath(); ctx.ellipse(cx, cy - 16, 31, 22, 0, Math.PI, 0); ctx.fill();
+    ctx.fillRect(cx - 31, cy - 14, 10, 46); ctx.fillRect(cx + 21, cy - 14, 10, 46);
   } else if (act.susType === "nadia") {
-    ctx.fillStyle = "#ffb300"; ctx.fillRect(cx - 22, cy - 8, 44, 10);
-    ctx.fillStyle = "#090e1a"; ctx.fillRect(cx - 3, cy - 8, 6, 10);
+    // Cabelo escuro curto + armação fina de óculos
+    ctx.fillStyle = "#171921";
+    ctx.beginPath(); ctx.ellipse(cx, cy - 18, 30, 18, 0, Math.PI, 0); ctx.fill();
+    ctx.strokeStyle = "#ffb300"; ctx.lineWidth = 1.5;
+    ctx.strokeRect(cx - 20, cy - 8, 17, 11); ctx.strokeRect(cx + 3, cy - 8, 17, 11);
+    ctx.beginPath(); ctx.moveTo(cx - 3, cy - 3); ctx.lineTo(cx + 3, cy - 3); ctx.stroke();
   } else if (act.susType === "espectro") {
-    ctx.fillStyle = "#ff2a55"; ctx.shadowColor = "#ff2a55"; ctx.shadowBlur = 10;
-    ctx.fillRect(cx - 20, cy - 6, 40, 7); ctx.shadowBlur = 0;
-    ctx.fillStyle = "#090d16"; ctx.fillRect(cx - 16, cy + 8, 32, 20);
+    // Balaclava tática cobrindo metade inferior
+    ctx.fillStyle = "#0e131d";
+    ctx.beginPath(); ctx.moveTo(cx - 28, cy - 14); ctx.lineTo(cx + 28, cy - 14); ctx.lineTo(cx + 24, cy + 31); ctx.lineTo(cx - 24, cy + 31); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = "#ff2a55"; ctx.lineWidth = 1.6;
+    ctx.strokeRect(cx - 21, cy - 7, 42, 9);
   } else {
-    ctx.fillStyle = "#1c2436"; ctx.fillRect(cx - 34, cy - 36, 68, 14);
-    ctx.fillStyle = "#ffb300"; ctx.fillRect(cx - 6, cy - 32, 12, 6);
-    ctx.fillStyle = "#ff5252"; ctx.fillRect(cx - 15, cy - 4, 10, 3); ctx.fillRect(cx + 5, cy - 4, 10, 3);
+    // Cabelo grisalho + bigode + quepe militar discreto
+    ctx.fillStyle = "#4b5563";
+    ctx.beginPath(); ctx.ellipse(cx, cy - 16, 28, 16, 0, Math.PI, 0); ctx.fill();
+    ctx.fillStyle = "#374151"; ctx.fillRect(cx - 11, cy + 12, 22, 4);
+    ctx.fillStyle = "#141c2c"; ctx.fillRect(cx - 34, cy - 34, 68, 11);
+    ctx.fillStyle = "#ffb300"; ctx.fillRect(cx - 5, cy - 31, 10, 4);
   }
 
   ctx.font = "bold 10px monospace";
@@ -2016,7 +2118,7 @@ document.getElementById("btnInstallPwa").onclick = async () => {
 };
 
 if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=717").then(r => r.update()).catch(() => {}));
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=718").then(r => r.update()).catch(() => {}));
 }
 
 loadSave();
