@@ -1,14 +1,14 @@
 {
   "name": "PORTO SOMBRA — Operação Tech-Noir",
   "short_name": "Porto Sombra",
-  "description": "Thriller policial interativo em 4 atos. Investigue cenas, interrogue suspeitos e derrube a conspiração.",
-  "start_url": "./index.html",
+  "description": "PWA de investigação e interrogatório tech-noir (v7.33) com suporte a retrato e paisagem.",
+  "start_url": "./index.html?v=733",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
+  "orientation": "any",
   "background_color": "#05070c",
   "theme_color": "#05070c",
-  "categories": ["games", "entertainment"],
+  "lang": "pt-BR",
   "icons": [
     {
       "src": "./assets/icon-192.png",
