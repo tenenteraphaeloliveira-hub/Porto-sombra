@@ -1,4 +1,4 @@
-const CACHE_NAME = "porto-sombra-v7-14-pwa";
+const CACHE_NAME = "porto-sombra-v7-15-pwa";
 const ASSETS = [
   "./",
   "./index.html",
@@ -34,7 +34,6 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
 
-  // Network-first para HTML/navegação, evitando prender o jogo em versão antiga
   if (event.request.mode === "navigate" || event.request.destination === "document") {
     event.respondWith(
       fetch(event.request)
