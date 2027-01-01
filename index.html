@@ -88,7 +88,7 @@
     #titleScreen {
       justify-content: space-between; padding: 28px 20px 24px;
       background-color: #060a14;
-      background-image: url('./assets/capa.jpg?v=79');
+      background-image: url('./assets/capa.jpg?v=711');
       background-size: cover;
       background-position: center;
       background-repeat: no-repeat;
@@ -275,7 +275,7 @@
   <section id="titleScreen" class="screen active">
     <div class="title-overlay"></div>
     <div class="title-top">
-      <span class="badge">PMM // ARQUIVO CONFIDENCIAL v7.9</span>
+      <span class="badge">PMM // ARQUIVO CONFIDENCIAL v7.11</span>
       <h1 class="game-title">PORTO SOMBRA</h1>
       <div class="game-sub">CAP. DANTE VALENTE • OPERAÇÃO TECH-NOIR</div>
       <div class="endings-bar">
@@ -427,7 +427,7 @@
 </div>
 
 <script>
-const VER = "?v=79";
+const VER = "?v=711";
 const PROLOGUE = [
   { tag: "CENA 1 / 4 — A CIDADE", text: "PORTO SOMBRA, 22h47. A chuva nunca lava essa cidade — só esconde os rastros de quem manda nela." },
   { tag: "CENA 2 / 4 — O MOTIVO", text: "Há 48 horas, minha esposa — Dra. Helena Valente, engenheira-chefe da Aegis NeuroTech — recusou entregar ao governo o protocolo que bloqueia invasões neurais." },
@@ -439,11 +439,11 @@ const ACTS = [
   {
     id: 1, name: "ATO 1 — 84º ANDAR (TORRE AEGIS)", assetKey: "ato1", time: 150, suspect: "Clara Mendes (Assistente)", susType: "clara", susColor: "#00e5ff", askCount: 3,
     clues: [
-      { id: "c1_term", name: "Terminal Holográfico", x: 0.28, y: 0.52, desc: "Registro mostra que a reunião das 22h foi cancelada às 18h30 por Clara." },
-      { id: "c1_cofre", name: "Cofre Biométrico", x: 0.83, y: 0.43, desc: "Aberto às 20h14 com a senha mestre administrativa — sem uso de biometria." },
-      { id: "c1_vidro", name: "Vidro Trincado", x: 0.52, y: 0.25, desc: "Estilhaços concentrados do lado externo: impacto feito de DENTRO para fora." },
-      { id: "c1_cafe", name: "Caneca de Café", x: 0.30, y: 0.78, desc: "Resíduo químico detectado: sedativo de ação rápida (Midazolam sintético)." },
-      { id: "c1_cracha", name: "Crachá Doca 09", x: 0.72, y: 0.74, desc: "Cartão temporário da zona portuária encontrado atrás da mesa." }
+      { id: "c1_term", name: "Terminal Holográfico", x: 0.31, y: 0.63, desc: "Registro mostra que a reunião das 22h foi cancelada às 18h30 por Clara." },
+      { id: "c1_cofre", name: "Cofre Biométrico", x: 0.85, y: 0.50, desc: "Aberto às 20h14 com a senha mestre administrativa — sem uso de biometria." },
+      { id: "c1_vidro", name: "Vidro Trincado", x: 0.44, y: 0.35, desc: "Estilhaços concentrados do lado externo: impacto feito de DENTRO para fora." },
+      { id: "c1_cafe", name: "Caneca de Café", x: 0.22, y: 0.66, desc: "Resíduo químico detectado: sedativo de ação rápida (Midazolam sintético)." },
+      { id: "c1_cracha", name: "Crachá Doca 09", x: 0.48, y: 0.90, desc: "Cartão temporário da zona portuária encontrado atrás da mesa." }
     ],
     questions: [
       { q: "Saí às 20h, Helena tinha reunião fechada às 22h...", type: "lie", proof: "c1_term", bpm: 112 },
@@ -456,11 +456,11 @@ const ACTS = [
   {
     id: 2, name: "ATO 2 — DOCA 09 (GALPÃO PORTUÁRIO)", assetKey: "ato2", time: 160, suspect: "Nádia 'Sinal' (Técnica)", susType: "nadia", susColor: "#ffb300", askCount: 4,
     clues: [
-      { id: "c2_srv", name: "Servidor Clandestino", x: 0.22, y: 0.50, desc: "Log de invasão direta às câmeras do 84º andar da Torre Aegis." },
-      { id: "c2_luva", name: "Luva Cirúrgica", x: 0.42, y: 0.80, desc: "Vestígio de DNA compatível com Dra. Helena Valente." },
-      { id: "c2_imp", name: "Impressora de Crachás", x: 0.78, y: 0.50, desc: "Fila de impressão com 3 credenciais falsificadas da Aegis." },
-      { id: "c2_carta", name: "Carta Náutica", x: 0.52, y: 0.46, desc: "Rota traçada do Cais 09 direto para o cargueiro MV Leviatã." },
-      { id: "c2_comb", name: "Recibo Combustível", x: 0.80, y: 0.76, desc: "Abastecimento de lancha rápida registrado hoje às 21h10." }
+      { id: "c2_srv", name: "Servidor Clandestino", x: 0.16, y: 0.65, desc: "Log de invasão direta às câmeras do 84º andar da Torre Aegis." },
+      { id: "c2_luva", name: "Luva Cirúrgica", x: 0.44, y: 0.91, desc: "Vestígio de DNA compatível com Dra. Helena Valente." },
+      { id: "c2_imp", name: "Impressora de Crachás", x: 0.67, y: 0.64, desc: "Fila de impressão com 3 credenciais falsificadas da Aegis." },
+      { id: "c2_carta", name: "Carta Náutica", x: 0.54, y: 0.65, desc: "Rota traçada do Cais 09 direto para o cargueiro MV Leviatã." },
+      { id: "c2_comb", name: "Recibo Combustível", x: 0.86, y: 0.82, desc: "Abastecimento de lancha rápida registrado hoje às 21h10." }
     ],
     questions: [
       { q: "Só faço manutenção no porto, nunca encostei na Torre Aegis...", type: "lie", proof: "c2_srv", bpm: 116 },
@@ -474,11 +474,11 @@ const ACTS = [
   {
     id: 3, name: "ATO 3 — MV LEVIATÃ (PONTE DE COMANDO)", assetKey: "ato3", time: 160, suspect: "Espectro (Mercenário)", susType: "espectro", susColor: "#ff2a55", askCount: 3,
     clues: [
-      { id: "c3_sat", name: "Transmissor Satelital", x: 0.22, y: 0.47, desc: "Transferindo protocolo neural diretamente para servidor governamental." },
-      { id: "c3_cont", name: "Contrato Mercenário", x: 0.52, y: 0.56, desc: "Cláusula de eliminação da refém assinada por 'Arquiteto'." },
-      { id: "c3_jam", name: "Jammer Tático", x: 0.80, y: 0.47, desc: "Falha térmica intermitente — sinal cai a cada 40 segundos." },
-      { id: "c3_maleta", name: "Maleta Antídoto", x: 0.28, y: 0.78, desc: "Contém 2 doses intactas do antídoto para despertar Helena." },
-      { id: "c3_nota", name: "Bilhete de Override", x: 0.74, y: 0.75, desc: "Sequência de emergência anotada no painel: 1 - 3 - 4 - 2." }
+      { id: "c3_sat", name: "Transmissor Satelital", x: 0.16, y: 0.52, desc: "Transferindo protocolo neural diretamente para servidor governamental." },
+      { id: "c3_cont", name: "Contrato Mercenário", x: 0.61, y: 0.50, desc: "Cláusula de eliminação da refém assinada por 'Arquiteto'." },
+      { id: "c3_jam", name: "Jammer Tático", x: 0.88, y: 0.58, desc: "Falha térmica intermitente — sinal cai a cada 40 segundos." },
+      { id: "c3_maleta", name: "Maleta Antídoto", x: 0.65, y: 0.86, desc: "Contém 2 doses intactas do antídoto para despertar Helena." },
+      { id: "c3_nota", name: "Bilhete de Override", x: 0.88, y: 0.90, desc: "Sequência de emergência anotada no painel: 1 - 3 - 4 - 2." }
     ],
     questions: [
       { q: "Isso é só espionagem corporativa entre empresas rivais...", type: "lie", proof: "c3_sat", bpm: 114 },
@@ -492,12 +492,12 @@ const ACTS = [
     id: 4, name: "ATO 4 — BUNKER DO ARQUITETO", assetKey: "ato4", time: 180, suspect: "Cel. Ferro & Arthur Vance", susType: "ferro", susColor: "#ff5252", askCount: 4,
     radioMsg: "📻 DRA. HELENA: 'Dante, estou no canal seguro! O servidor central está em 94%. Pegue as provas do bunker antes de confrontá-los!'",
     clues: [
-      { id: "c4_ordem", name: "Ordem Sombra Zero", x: 0.22, y: 0.66, desc: "Assinada pelo Cel. Ferro autorizando cobertura policial ao sequestro." },
-      { id: "c4_off", name: "Extrato Offshore", x: 0.50, y: 0.66, desc: "Transferência de US$ 4 milhões para a célula mercenária de Espectro." },
-      { id: "c4_srv", name: "Servidor Upload 94%", x: 0.50, y: 0.34, desc: "Ativo em tempo real — integrando o protocolo neural à rede da cidade." },
-      { id: "c4_lic", name: "Contrato Aegis", x: 0.76, y: 0.62, desc: "Acordo secreto de vigilância neural em massa entre Aegis e Secretaria." },
-      { id: "c4_omega", name: "Cartão Nível Ômega", x: 0.24, y: 0.82, desc: "Credencial biométrica exclusiva de Arthur Vance registrada na porta." },
-      { id: "c4_radio", name: "Rádio PMM Público", x: 0.78, y: 0.80, desc: "Capaz de transmitir provas em rede aberta para todas as viaturas." }
+      { id: "c4_ordem", name: "Ordem Sombra Zero", x: 0.13, y: 0.89, desc: "Assinada pelo Cel. Ferro autorizando cobertura policial ao sequestro." },
+      { id: "c4_off", name: "Extrato Offshore", x: 0.62, y: 0.72, desc: "Transferência de US$ 4 milhões para a célula mercenária de Espectro." },
+      { id: "c4_srv", name: "Servidor Upload 94%", x: 0.48, y: 0.44, desc: "Ativo em tempo real — integrando o protocolo neural à rede da cidade." },
+      { id: "c4_lic", name: "Contrato Aegis", x: 0.14, y: 0.66, desc: "Acordo secreto de vigilância neural em massa entre Aegis e Secretaria." },
+      { id: "c4_omega", name: "Cartão Nível Ômega", x: 0.20, y: 0.92, desc: "Credencial biométrica exclusiva de Arthur Vance registrada na porta." },
+      { id: "c4_radio", name: "Rádio PMM Público", x: 0.91, y: 0.68, desc: "Capaz de transmitir provas em rede aberta para todas as viaturas." }
     ],
     questions: [
       { q: "A PMM jamais cooperou com esse sequestro...", type: "lie", proof: "c4_ordem", bpm: 118 },
@@ -1664,7 +1664,7 @@ document.getElementById("btnInstallPwa").onclick = async () => {
 };
 
 if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=711").then(r => r.update()).catch(() => {}));
 }
 
 loadSave();
